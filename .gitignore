@@ -1,0 +1,27 @@
+# Visual Studio and per-user settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.binlog
+
+# WinUI and MSIX packaging
+AppPackages/
+BundleArtifacts/
+_pkginfo.txt
+*.msix
+*.msixbundle
+*.msixupload
+*.appx
+*.appxbundle
+*.appxupload
+
+# Private signing keys
+*.pfx
+*.p12

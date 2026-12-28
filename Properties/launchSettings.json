@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "PDFCombiner (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "PDFCombiner (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
