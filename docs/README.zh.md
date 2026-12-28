@@ -8,9 +8,11 @@ PDFCombiner 是一款**免费的 Windows 应用**，可以将多个 PDF 和图�
 
 ![PDFCombiner — 从三个 PDF 中选择页面](screenshots/zh.png)
 
-**支持的格式** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (仅第一帧), 多页 TIFF.
+**支持的格式** · PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG (JPG, JFIF), PNG, BMP, GIF (仅第一帧), 多页 TIFF.
 
 如果安装了 Microsoft Word，程序会使用它将 DOC、DOCX 和 RTF 直接导出为 PDF，保留原始排版。未安装 Word 时，DOCX 和 RTF 使用简化格式。DOC 需要 Word。
+
+XLS 和 XLSX 需要 Microsoft Excel。导出时保留每个工作表的打印区域和页面设置。
 
 ## 创建 PDF
 

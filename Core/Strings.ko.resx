@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>모두</value></data>
   <data name="Remove" xml:space="preserve"><value>목록에서 제거</value></data>
   <data name="Drop" xml:space="preserve"><value>문서 또는 이미지를 여기에 놓으세요</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG, PNG, BMP, GIF 및 다중 페이지 TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG, PNG, BMP, GIF 및 다중 페이지 TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>열기</value></data>
   <data name="Save" xml:space="preserve"><value>PDF 만들기…</value></data>
   <data name="Reading" xml:space="preserve"><value>‘{0}’ 읽는 중…</value></data>
@@ -45,4 +45,5 @@
   <data name="Overwrite" xml:space="preserve"><value>원본 파일을 유지하려면 다른 이름을 선택하세요.</value></data>
   <data name="WordRequired" xml:space="preserve"><value>DOC 파일을 변환할 수 없습니다. Microsoft Word를 설치하세요.</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>잘못된 문서입니다.</value></data>
+  <data name="ExcelRequired" xml:space="preserve"><value>파일을 변환할 수 없습니다. Microsoft Excel이 설치되어 있고 사용 가능한지 확인하세요.</value></data>
 </root>

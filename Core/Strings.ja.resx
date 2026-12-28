@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>すべて</value></data>
   <data name="Remove" xml:space="preserve"><value>一覧から削除</value></data>
   <data name="Drop" xml:space="preserve"><value>ここに文書または画像をドロップ</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG、PNG、BMP、GIF、複数ページの TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG、PNG、BMP、GIF、複数ページの TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>開く</value></data>
   <data name="Save" xml:space="preserve"><value>PDF を作成…</value></data>
   <data name="Reading" xml:space="preserve"><value>「{0}」を読み込み中…</value></data>
@@ -45,4 +45,5 @@
   <data name="Overwrite" xml:space="preserve"><value>元のファイルを残すため別の名前を指定してください。</value></data>
   <data name="WordRequired" xml:space="preserve"><value>DOC ファイルを変換できません。Microsoft Word をインストールしてください。</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>無効な文書です。</value></data>
+  <data name="ExcelRequired" xml:space="preserve"><value>ファイルを変換できません。Microsoft Excel がインストールされ、使用可能であることを確認してください。</value></data>
 </root>

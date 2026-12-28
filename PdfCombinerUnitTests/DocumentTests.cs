@@ -26,7 +26,53 @@ public class DocumentTests
     [TestCase("a.DOC")]
     [TestCase("a.docX")]
     [TestCase("a.RTF")]
+    [TestCase("a.XLS")]
+    [TestCase("a.XlsX")]
     public void AcceptsDocuments(string path) => Assert.That(PdfSource.IsSupportedFile(path));
+
+    [TestCase("a.xls")]
+    [TestCase("a.XLSX")]
+    public void MissingExcelExplainsWhyWorkbookCannotBeConverted(string path)
+    {
+        var error = Assert.ThrowsAsync<InvalidOperationException>(() => PdfSource.OpenAsync(path, null));
+        Assert.That(error.Message, Does.Contain("Microsoft Excel"));
+    }
+
+    [TestCase("xls", 56)]
+    [TestCase("xlsx", 51)]
+    [Explicit("Requires desktop Microsoft Excel"), Apartment(System.Threading.ApartmentState.STA)]
+    public async Task ImportsExcelLayout(string extension, int format)
+    {
+        string path = Path.Combine(directory, "layout." + extension);
+        dynamic excel = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application", true));
+        try
+        {
+            excel.DisplayAlerts = false;
+            dynamic book = excel.Workbooks.Add(-4167); // xlWBATWorksheet
+            dynamic first = book.Worksheets[1];
+            dynamic second = book.Worksheets.Add(After: first);
+            first.Cells[1, 1].Value2 = "Первая";
+            first.Cells[200, 1].Value2 = "За пределами области печати";
+            first.PageSetup.PrintArea = "$A$1:$D$10";
+            first.PageSetup.Orientation = 1;
+            second.Cells[1, 1].Value2 = "Вторая";
+            second.PageSetup.Orientation = 2;
+            book.SaveAs(path, format, AddToMru: false);
+            book.Close(false);
+        }
+        finally { excel.Quit(); }
+
+        byte[] original = File.ReadAllBytes(path);
+        var source = await PdfSource.OpenAsync(path);
+        Assert.That(source.PageCount, Is.EqualTo(2));
+        source.Selection = "2,1";
+        await PdfSource.CombineAsync([source], destination);
+        using var pdf = PdfReader.Open(destination, PdfDocumentOpenMode.Import);
+        Assert.That(pdf.PageCount, Is.EqualTo(2));
+        Assert.That(pdf.Pages[0].Width.Point, Is.GreaterThan(pdf.Pages[0].Height.Point));
+        Assert.That(pdf.Pages[1].Width.Point, Is.LessThan(pdf.Pages[1].Height.Point));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
+    }
 
     [Test]
     public void MissingWordExplainsWhyDocCannotBeConverted()

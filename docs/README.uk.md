@@ -8,9 +8,11 @@ PDFCombiner — **безкоштовна програма для Windows**, як
 
 ![PDFCombiner — Вибір сторінок із трьох PDF](screenshots/uk.png)
 
-**Підтримувані формати** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (лише перший кадр), багатосторінковий TIFF.
+**Підтримувані формати** · PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG (JPG, JFIF), PNG, BMP, GIF (лише перший кадр), багатосторінковий TIFF.
 
 Якщо встановлено Microsoft Word, він експортує DOC, DOCX і RTF безпосередньо в PDF зі збереженням верстки. Без Word для DOCX і RTF використовується спрощене форматування. Для DOC потрібен Word.
+
+Для XLS і XLSX потрібен Microsoft Excel. Під час експорту враховуються області друку та параметри сторінок кожного аркуша.
 
 ## Як створити PDF
 

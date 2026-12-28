@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Tutte</value></data>
   <data name="Remove" xml:space="preserve"><value>Rimuovi dall’elenco</value></data>
   <data name="Drop" xml:space="preserve"><value>Trascina qui documenti o immagini</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG, PNG, BMP, GIF e TIFF multipagina</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG, PNG, BMP, GIF e TIFF multipagina</value></data>
   <data name="Open" xml:space="preserve"><value>Apri</value></data>
   <data name="Save" xml:space="preserve"><value>Crea PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Lettura di «{0}»…</value></data>
@@ -45,4 +45,5 @@
   <data name="Overwrite" xml:space="preserve"><value>Scegli un altro nome per conservare il file originale.</value></data>
   <data name="WordRequired" xml:space="preserve"><value>Impossibile convertire il file DOC. Installa Microsoft Word.</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>Documento non valido.</value></data>
+  <data name="ExcelRequired" xml:space="preserve"><value>Impossibile convertire il file. Verifica che Microsoft Excel sia installato e disponibile.</value></data>
 </root>
