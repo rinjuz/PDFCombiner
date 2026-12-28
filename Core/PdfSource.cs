@@ -9,6 +9,12 @@ namespace PDFCombiner.Core;
 
 public sealed class PdfSource
 {
+    public static IReadOnlyList<string> SupportedExtensions { get; } =
+        [".pdf", ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff"];
+
+    public static bool IsSupportedFile(string path) =>
+        SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
     public string FilePath { get; }
     public string Name => Path.GetFileName(FilePath);
     public int PageCount { get; }

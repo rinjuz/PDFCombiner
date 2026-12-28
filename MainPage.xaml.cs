@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using PDFCombiner.Core;
 using PDFCombiner.ViewModels;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 
 namespace PDFCombiner;
 
@@ -10,23 +12,65 @@ public sealed partial class MainPage : Page
 {
     public MainPageViewModel ViewModel { get; } = new();
 
-    public MainPage() => InitializeComponent();
+    public MainPage()
+    {
+        InitializeComponent();
+        // ListView handles drag events itself when reordering is enabled.
+        AddHandler(DragOverEvent, new DragEventHandler(OnFilesDragOver), true);
+        AddHandler(DropEvent, new DragEventHandler(OnFilesDrop), true);
+    }
 
-    private async void AddFiles(object sender, RoutedEventArgs e)
+    private void OnFilesDragOver(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        e.Handled = true;
+        e.AcceptedOperation = IsEnabled ? DataPackageOperation.Copy : DataPackageOperation.None;
+        if (IsEnabled) e.DragUIOverride.Caption = "Добавить файлы";
+    }
+
+    private async void OnFilesDrop(object sender, DragEventArgs e)
+    {
+        if (!IsEnabled || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        e.Handled = true;
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        var deferral = e.GetDeferral();
+        await ImportAsync(async () =>
+        {
+            try
+            {
+                var items = await e.DataView.GetStorageItemsAsync();
+                return items.OfType<StorageFile>().Select(file => file.Path)
+                    .Where(PdfSource.IsSupportedFile).ToArray();
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        });
+    }
+
+    private async void AddFiles(object sender, RoutedEventArgs e) =>
+        await ImportAsync(async () =>
+        {
+            var picker = new FileOpenPicker(App.Window.AppWindow.Id);
+            foreach (string extension in PdfSource.SupportedExtensions)
+                picker.FileTypeFilter.Add(extension);
+            var files = await picker.PickMultipleFilesAsync();
+            return files is { Count: > 0 } ? files.Select(file => file.Path).ToArray() : null;
+        });
+
+    private async Task ImportAsync(Func<Task<string[]?>> getPaths)
     {
         IsEnabled = false;
         var errors = new List<string>();
         try
         {
-            var picker = new FileOpenPicker(App.Window.AppWindow.Id);
-            foreach (string extension in new[] { ".pdf", ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff" })
-                picker.FileTypeFilter.Add(extension);
-
-            var files = await picker.PickMultipleFilesAsync();
-            if (files == null) return;
-            foreach (var file in files)
+            var paths = await getPaths();
+            if (paths == null) return;
+            if (paths.Length == 0)
+                errors.Add("Выберите PDF или изображения JPEG, PNG, BMP, GIF или TIFF.");
+            foreach (string path in paths)
             {
-                string path = file.Path;
                 ViewModel.Status = $"Чтение файла «{Path.GetFileName(path)}»…";
                 try
                 {

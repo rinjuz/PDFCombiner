@@ -77,6 +77,14 @@ public class PdfSourceTests
     }
 
     [Test]
+    public void FiltersMixedDropWithoutChangingFileOrder()
+    {
+        string[] paths = ["scan.TiF", "notes.txt", "a.PDF", "b.jfif", "c.png.exe", "d.JPEG", "e.PNG", "no-extension"];
+        Assert.That(paths.Where(PdfSource.IsSupportedFile),
+            Is.EqualTo(new[] { "scan.TiF", "a.PDF", "b.jfif", "d.JPEG", "e.PNG" }));
+    }
+
+    [Test]
     public async Task ChangedPageCountLeavesDestinationIntact()
     {
         await Create("first.pdf", 120);

@@ -1,5 +1,6 @@
 <Page
     x:Class="PDFCombiner.MainPage"
+    AllowDrop="True" Background="Transparent"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:PDFCombiner.ViewModels">
@@ -57,7 +58,7 @@
             <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="10" IsHitTestVisible="False"
                         Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
                 <FontIcon Glyph="&#xE8A5;" FontSize="38" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
-                <TextBlock Text="Добавьте PDF или изображения" HorizontalAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="Перетащите сюда PDF или изображения" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}"/>
                 <TextBlock Text="JPEG, PNG, BMP, GIF и многостраничные TIFF" HorizontalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
