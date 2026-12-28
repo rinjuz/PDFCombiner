@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace PDFCombiner.ViewModels;
@@ -40,17 +41,34 @@ public sealed partial class MainPageViewModel : ObservableObject
         Refresh();
     }
 
-    public Task<List<string>> ImportAsync(IEnumerable<string> paths, bool useWordForRtf) =>
-        LoadAsync(paths.Select(path => new SourceRow(path, Refresh)).ToArray(), useWordForRtf, true);
+    private CancellationTokenSource? current;
+    private bool stop;
 
-    public Task<List<string>> ReloadRtfAsync(bool useWordForRtf) =>
-        LoadAsync(Files.Where(row => Path.GetExtension(row.FilePath).Equals(".rtf", StringComparison.OrdinalIgnoreCase))
-            .ToArray(), useWordForRtf, false);
+    public void Skip() => current?.Cancel();
 
-    private async Task<List<string>> LoadAsync(SourceRow[] rows, bool useWordForRtf, bool append)
+    public void Stop()
+    {
+        stop = true;
+        Skip();
+    }
+
+    public Task<List<string>> ImportAsync(IEnumerable<string> paths, ConversionOptions options) =>
+        LoadAsync(paths.Select(path => new SourceRow(path, Refresh)).ToArray(), options, true);
+
+    public Task<List<string>> ReloadAsync(ConversionOptions options) =>
+        LoadAsync(Files.Where(row => row.Source?.NeedsReload(options) == true).ToArray(), options, false);
+
+    private void Discard(SourceRow row)
+    {
+        if (row.Source is { } original) row.Complete(original);
+        else Files.Remove(row);
+    }
+
+    private async Task<List<string>> LoadAsync(SourceRow[] rows, ConversionOptions options, bool append)
     {
         var errors = new List<string>();
         if (rows.Length == 0) return errors;
+        stop = false;
         IsImporting = true;
         CanSave = false;
         SavedPath = null;
@@ -67,11 +85,19 @@ public sealed partial class MainPageViewModel : ObservableObject
             for (int i = 0; i < rows.Length; i++)
             {
                 var row = rows[i];
+                if (stop)
+                {
+                    Discard(row);
+                    continue;
+                }
+                using var cancellation = new CancellationTokenSource();
+                current = cancellation;
+                var token = cancellation.Token;
                 int number = i + 1;
                 bool active = true;
                 void SetStage(ImportStage stage)
                 {
-                    if (!active) return;
+                    if (!active || token.IsCancellationRequested) return;
                     bool converting = stage == ImportStage.Converting;
                     row.Stage = converting ? Labels.ConvertingStage : Labels.ReadingStage;
                     string message = string.Format(converting ? Labels.Converting : Labels.Reading, row.Name);
@@ -82,20 +108,25 @@ public sealed partial class MainPageViewModel : ObservableObject
                 var progress = new Progress<ImportStage>(SetStage);
                 try
                 {
-                    var source = await Task.Run(() => PdfSource.OpenAsync(row.FilePath, useWordForRtf, progress));
+                    var work = Task.Run(() => PdfSource.OpenAsync(row.FilePath, options, progress, token), token);
+                    // Office calls cannot always be interrupted. The worker owns and cleans up its temporary files.
+                    var source = await work.WaitAsync(token);
+                    token.ThrowIfCancellationRequested();
                     row.Complete(source);
                 }
                 catch (Exception ex)
                 {
-                    Files.Remove(row);
-                    errors.Add($"{row.Name} — {ex.Message}");
+                    Discard(row);
+                    if (!token.IsCancellationRequested) errors.Add($"{row.Name} — {ex.Message}");
                 }
                 active = false;
+                current = null;
                 BatchProgress = (double)number / rows.Length;
             }
         }
         finally
         {
+            current = null;
             IsImporting = false;
             Refresh();
         }

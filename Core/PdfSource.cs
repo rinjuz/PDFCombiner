@@ -24,46 +24,57 @@ public sealed class PdfSource
     public string Selection { get; set; } = "";
     private bool IsPdf => Path.GetExtension(FilePath).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
 
-    private readonly Type? officeType;
+    private readonly ConversionPlan plan;
 
-    private PdfSource(string path, int count, Type? officeType = null)
+    private PdfSource(string path, int count, ConversionPlan plan)
     {
-        this.officeType = officeType;
+        this.plan = plan;
         FilePath = path;
         PageCount = count > 0 ? count : throw new InvalidDataException(Labels.Current.Empty);
     }
 
     public static bool WordAvailable => Type.GetTypeFromProgID("Word.Application") != null;
 
-    public static Task<PdfSource> OpenAsync(string path, bool useWordForRtf = true, IProgress<ImportStage>? progress = null)
-    {
-        bool builtInRtf = !useWordForRtf && Path.GetExtension(path).Equals(".rtf", StringComparison.OrdinalIgnoreCase);
-        return OpenAsync(path, builtInRtf ? null : OfficeConverter.GetApplicationType(path), progress);
-    }
+    public bool NeedsReload(ConversionOptions options) => plan != ConversionPlan.For(FilePath, options);
 
-    internal static async Task<PdfSource> OpenAsync(string path, Type? officeType, IProgress<ImportStage>? progress = null)
+    public static Task<PdfSource> OpenAsync(string path, bool useWordForRtf = true, IProgress<ImportStage>? progress = null) =>
+        OpenAsync(path, useWordForRtf ? ConversionOptions.Default : ConversionOptions.RtfNet, progress);
+
+    public static Task<PdfSource> OpenAsync(string path, ConversionOptions options,
+        IProgress<ImportStage>? progress = null, CancellationToken token = default) =>
+        OpenAsync(path, ConversionPlan.For(path, options), progress, token);
+
+    internal static Task<PdfSource> OpenAsync(string path, Type? officeType) =>
+        OpenAsync(path, new ConversionPlan(officeType, null, officeType == null && DocumentSource.Supports(path)), null, default);
+
+    private static async Task<PdfSource> OpenAsync(string path, ConversionPlan plan,
+        IProgress<ImportStage>? progress, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         path = Path.GetFullPath(path);
-        if (officeType == null && OfficeConverter.IsWorkbook(path))
-            throw new InvalidOperationException(Labels.Current.ExcelRequired);
-        if (officeType == null && OfficeConverter.IsPresentation(path))
-            throw new InvalidOperationException(Labels.Current.PowerPointRequired);
-
-        if (officeType != null) progress?.Report(ImportStage.Converting);
-        using var export = officeType == null ? null : await OfficeConverter.ExportAsync(path, officeType);
-        progress?.Report(ImportStage.Reading);
-        if (export != null || Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        if (plan.Application == null && (!plan.BuiltIn || plan.Intermediate != null))
         {
-            using var document = PdfReader.Open(export?.PdfPath ?? path, PdfDocumentOpenMode.Import);
-            return new PdfSource(path, document.PageCount, officeType);
+            if (OfficeConverter.IsWorkbook(path)) throw new InvalidOperationException(Labels.Current.ExcelRequired);
+            if (OfficeConverter.IsPresentation(path)) throw new InvalidOperationException(Labels.Current.PowerPointRequired);
+            if (DocumentSource.Supports(path)) throw new InvalidOperationException(Labels.Current.WordRequired);
         }
 
-        if (DocumentSource.Supports(path))
-            return new PdfSource(path, DocumentSource.Read(path).PageCount);
+        if (plan.Application != null) progress?.Report(ImportStage.Converting);
+        using var export = await plan.PrepareAsync(path, token);
+        token.ThrowIfCancellationRequested();
+        progress?.Report(ImportStage.Reading);
+        string input = export?.OutputPath ?? path;
+        if (plan.BuiltIn)
+            return new PdfSource(path, DocumentSource.Read(input, token).PageCount, plan);
+        if (export != null || Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            using var document = PdfReader.Open(input, PdfDocumentOpenMode.Import);
+            return new PdfSource(path, document.PageCount, plan);
+        }
 
         using var stream = File.OpenRead(path);
         using var image = await ImageSourceFile.OpenAsync(stream);
-        return new PdfSource(path, image.PageCount);
+        return new PdfSource(path, image.PageCount, plan);
     }
 
     internal static IEnumerable<int> ParsePages(string selection, int count)
@@ -108,16 +119,18 @@ public sealed class PdfSource
         foreach (var source in sources)
         {
             // Use the same renderer that determined the page numbers during import.
-            if (source.officeType == null && DocumentSource.Supports(source.FilePath))
+            using var export = await source.plan.PrepareAsync(source.FilePath, default);
+            string path = export?.OutputPath ?? source.FilePath;
+            if (source.plan.BuiltIn)
             {
-                var document = DocumentSource.Read(source.FilePath);
+                var document = DocumentSource.Read(path);
                 source.CheckPageCount(document.PageCount);
                 foreach (int page in source.SelectedPages())
                     document.AppendPage(output, page);
                 continue;
             }
 
-            if (source.officeType == null && !source.IsPdf)
+            if (export == null && !source.IsPdf)
             {
                 using var stream = File.OpenRead(source.FilePath);
                 using var image = await ImageSourceFile.OpenAsync(stream);
@@ -127,9 +140,7 @@ public sealed class PdfSource
                 continue;
             }
 
-            using var export = source.officeType == null ? null :
-                await OfficeConverter.ExportAsync(source.FilePath, source.officeType);
-            using var input = PdfReader.Open(export?.PdfPath ?? source.FilePath, PdfDocumentOpenMode.Import);
+            using var input = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             source.CheckPageCount(input.PageCount);
             output.Version = Math.Max(output.Version, input.Version);
             foreach (int page in source.SelectedPages())

@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>すべて</value></data>
   <data name="Remove" xml:space="preserve"><value>一覧から削除</value></data>
   <data name="Drop" xml:space="preserve"><value>ここに文書または画像をドロップ</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG、PNG、BMP、GIF、複数ページの TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG、PNG、BMP、GIF、TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>開く</value></data>
   <data name="Save" xml:space="preserve"><value>PDF を作成…</value></data>
   <data name="Reading" xml:space="preserve"><value>「{0}」を読み込み中…</value></data>
@@ -51,5 +51,8 @@
   <data name="Queued" xml:space="preserve"><value>待機中</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>読み込み中…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>PDF に変換中…</value></data>
-  <data name="UseWordForRtf" xml:space="preserve"><value>RTF ファイルに Microsoft Word を使用する</value></data>
+  <data name="Conversions" xml:space="preserve"><value>ファイル変換</value></data>
+  <data name="EnabledOptions" xml:space="preserve"><value>有効な設定数: {0}</value></data>
+  <data name="Skip" xml:space="preserve"><value>スキップ</value></data>
+  <data name="Stop" xml:space="preserve"><value>中止</value></data>
 </root>

@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>全部</value></data>
   <data name="Remove" xml:space="preserve"><value>从列表移除</value></data>
   <data name="Drop" xml:space="preserve"><value>将文档或图片拖到此处</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG、PNG、BMP、GIF 和多页 TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG、PNG、BMP、GIF、TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>打开</value></data>
   <data name="Save" xml:space="preserve"><value>创建 PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>正在读取“{0}”…</value></data>
@@ -51,5 +51,8 @@
   <data name="Queued" xml:space="preserve"><value>排队中</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>正在读取…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>正在转换为 PDF…</value></data>
-  <data name="UseWordForRtf" xml:space="preserve"><value>使用 Microsoft Word 处理 RTF 文件</value></data>
+  <data name="Conversions" xml:space="preserve"><value>文件转换</value></data>
+  <data name="EnabledOptions" xml:space="preserve"><value>已启用 {0} 项</value></data>
+  <data name="Skip" xml:space="preserve"><value>跳过</value></data>
+  <data name="Stop" xml:space="preserve"><value>中止</value></data>
 </root>

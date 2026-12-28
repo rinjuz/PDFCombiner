@@ -4,9 +4,17 @@ namespace PDFCombiner.Core;
 
 internal sealed class OfficeConverter : IDisposable
 {
-    public string PdfPath { get; } = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.pdf");
+    private static readonly object PowerPointLock = new();
+    private readonly string? intermediate;
+    private readonly string? pdf;
+    public string OutputPath => pdf ?? intermediate!;
 
-    private OfficeConverter() { }
+    private OfficeConverter(string? extension, bool builtIn)
+    {
+        string stem = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        if (extension != null) intermediate = stem + extension;
+        if (!builtIn) pdf = stem + ".pdf";
+    }
 
     public static bool IsWorkbook(string path) => Path.GetExtension(path).ToLowerInvariant() is ".xls" or ".xlsx";
     public static bool IsPresentation(string path) => Path.GetExtension(path).ToLowerInvariant() is ".ppt" or ".pptx";
@@ -18,19 +26,32 @@ internal sealed class OfficeConverter : IDisposable
         return DocumentSource.Supports(path) ? Type.GetTypeFromProgID("Word.Application") : null;
     }
 
-    public void Dispose() => File.Delete(PdfPath);
-
-    public static async Task<OfficeConverter> ExportAsync(string path, Type officeType)
+    public void Dispose()
     {
-        var export = new OfficeConverter();
+        try { if (intermediate != null) File.Delete(intermediate); }
+        finally { if (pdf != null) File.Delete(pdf); }
+    }
+
+    public static async Task<OfficeConverter?> ExportAsync(string path, Type officeType,
+        string? extension, bool builtIn, CancellationToken token)
+    {
+        var export = new OfficeConverter(extension, builtIn);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
-                if (IsWorkbook(path)) ExportWorkbook(path, export.PdfPath, officeType);
-                else if (IsPresentation(path)) ExportPresentation(path, export.PdfPath, officeType);
-                else ExportDocument(path, export.PdfPath, officeType);
+                token.ThrowIfCancellationRequested();
+                if (IsWorkbook(path)) export.ExportWorkbook(path, officeType, token);
+                else if (IsPresentation(path))
+                {
+                    lock (PowerPointLock)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        export.ExportPresentation(path, officeType, token);
+                    }
+                }
+                else export.ExportDocument(path, officeType, token);
                 completion.SetResult();
             }
             catch (Exception ex) { completion.SetException(ex); }
@@ -49,7 +70,7 @@ internal sealed class OfficeConverter : IDisposable
         }
     }
 
-    private static void ExportDocument(string source, string destination, Type wordType)
+    private void ExportDocument(string source, Type wordType, CancellationToken token)
     {
         const int wdExportFormatPDF = 17, wdDoNotSaveChanges = 0, msoAutomationSecurityForceDisable = 3;
         dynamic? word = null, documents = null, document = null;
@@ -62,7 +83,10 @@ internal sealed class OfficeConverter : IDisposable
 
             document = documents.Open(source, ConfirmConversions: false, ReadOnly: true,
                 AddToRecentFiles: false, PasswordDocument: "", Visible: false, NoEncodingDialog: true);
-            document.ExportAsFixedFormat(destination, wdExportFormatPDF, OpenAfterExport: false);
+            token.ThrowIfCancellationRequested();
+            if (intermediate != null) document.SaveAs(intermediate, 12, AddToRecentFiles: false); // wdFormatXMLDocument
+            token.ThrowIfCancellationRequested();
+            if (pdf != null) document.ExportAsFixedFormat(pdf, wdExportFormatPDF, OpenAfterExport: false);
         }
         finally
         {
@@ -80,7 +104,7 @@ internal sealed class OfficeConverter : IDisposable
         }
     }
 
-    private static void ExportWorkbook(string source, string destination, Type excelType)
+    private void ExportWorkbook(string source, Type excelType, CancellationToken token)
     {
         const int xlTypePDF = 0, msoAutomationSecurityForceDisable = 3;
         dynamic? excel = null, workbooks = null, workbook = null;
@@ -97,8 +121,11 @@ internal sealed class OfficeConverter : IDisposable
             workbooks = excel.Workbooks;
             workbook = workbooks.Open(source, UpdateLinks: 0, ReadOnly: true, Password: "",
                 IgnoreReadOnlyRecommended: true, Notify: false, AddToMru: false);
+            token.ThrowIfCancellationRequested();
+            if (intermediate != null) workbook.SaveAs(intermediate, 51, AddToMru: false); // xlOpenXMLWorkbook
+            token.ThrowIfCancellationRequested();
             // Let Excel paginate all printable sheets using their saved page settings.
-            workbook.ExportAsFixedFormat(xlTypePDF, destination, IgnorePrintAreas: false, OpenAfterPublish: false);
+            if (pdf != null) workbook.ExportAsFixedFormat(xlTypePDF, pdf, IgnorePrintAreas: false, OpenAfterPublish: false);
         }
         finally
         {
@@ -116,7 +143,7 @@ internal sealed class OfficeConverter : IDisposable
         }
     }
 
-    private static void ExportPresentation(string source, string destination, Type powerPointType)
+    private void ExportPresentation(string source, Type powerPointType, CancellationToken token)
     {
         const int ppSaveAsPDF = 32, msoAutomationSecurityForceDisable = 3;
         dynamic? app = null, presentations = null, presentation = null;
@@ -139,7 +166,10 @@ internal sealed class OfficeConverter : IDisposable
             }
             finally { app.AutomationSecurity = security; }
 
-            presentation.SaveAs(destination, ppSaveAsPDF);
+            token.ThrowIfCancellationRequested();
+            if (intermediate != null) presentation.SaveAs(intermediate, 24); // ppSaveAsOpenXMLPresentation
+            token.ThrowIfCancellationRequested();
+            if (pdf != null) presentation.SaveAs(pdf, ppSaveAsPDF);
         }
         finally
         {

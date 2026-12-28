@@ -24,10 +24,10 @@ public sealed partial class MainPage : Page
 
     private async void ShowSettings(object sender, RoutedEventArgs e)
     {
-        bool previous = Window.UseWordForRtf;
+        var previous = Window.Conversions;
         await Window.ShowSettingsAsync();
-        if (previous != Window.UseWordForRtf)
-            await ShowImportErrors(await ViewModel.ReloadRtfAsync(Window.UseWordForRtf));
+        if (previous != Window.Conversions)
+            await ShowImportErrors(await ViewModel.ReloadAsync(Window.Conversions));
     }
 
     private void OnFilesDragOver(object sender, DragEventArgs e)
@@ -81,7 +81,7 @@ public sealed partial class MainPage : Page
             if (paths.Length == 0)
                 errors.Add(Labels.Current.Drop + Environment.NewLine + Labels.Current.Formats);
             else
-                errors = await ViewModel.ImportAsync(paths, Window.UseWordForRtf);
+                errors = await ViewModel.ImportAsync(paths, Window.Conversions);
         }
         catch (Exception ex)
         {

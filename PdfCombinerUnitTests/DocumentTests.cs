@@ -23,6 +23,26 @@ public class DocumentTests
     [TearDown]
     public void CleanUp() => Directory.Delete(directory, recursive: true);
 
+    private async Task CheckAlternativeConversion(string path, ConversionOptions upgrade, ConversionOptions builtIn)
+    {
+        bool legacy = Path.GetExtension(path).Length == 4;
+        if (legacy)
+        {
+            var modern = await PdfSource.OpenAsync(path, upgrade);
+            Assert.That(modern.PageCount, Is.EqualTo(2));
+        }
+        var stages = new ImportStages();
+        var source = await PdfSource.OpenAsync(path, upgrade | builtIn, stages);
+        Assert.That(stages.Contains(ImportStage.Converting), Is.EqualTo(legacy));
+        Assert.That(source.PageCount, Is.EqualTo(2));
+        source.Selection = "2";
+        string output = Path.Combine(directory, "managed.pdf");
+        await PdfSource.CombineAsync([source], output);
+        using var pdf = PdfReader.Open(output, PdfDocumentOpenMode.Import);
+        Assert.That(pdf.PageCount, Is.EqualTo(1));
+        Assert.That(pdf.Pages[0].Resources.Elements.ContainsKey("/Font"), Is.True);
+    }
+
     [TestCase("a.DOC")]
     [TestCase("a.docX")]
     [TestCase("a.RTF")]
@@ -73,6 +93,7 @@ public class DocumentTests
         Assert.That(pdf.Pages[0].Width.Point, Is.EqualTo(800).Within(0.1));
         Assert.That(pdf.Pages[0].Height.Point, Is.EqualTo(450).Within(0.1));
         Assert.That(pdf.Pages[0].Resources.Elements.ContainsKey("/Font"), Is.True);
+        await CheckAlternativeConversion(path, ConversionOptions.PptToPptx, ConversionOptions.PptxNet);
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
         Assert.That((int)app.Presentations.Count, Is.EqualTo(count));
         Assert.That((int)app.AutomationSecurity, Is.EqualTo(security));
@@ -121,6 +142,7 @@ public class DocumentTests
         Assert.That(pdf.PageCount, Is.EqualTo(2));
         Assert.That(pdf.Pages[0].Width.Point, Is.GreaterThan(pdf.Pages[0].Height.Point));
         Assert.That(pdf.Pages[1].Width.Point, Is.LessThan(pdf.Pages[1].Height.Point));
+        await CheckAlternativeConversion(path, ConversionOptions.XlsToXlsx, ConversionOptions.XlsxNet);
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
     }
 
@@ -161,6 +183,8 @@ public class DocumentTests
         Assert.That(pdf.PageCount, Is.EqualTo(1));
         Assert.That(pdf.Pages[0].Width.Point, Is.GreaterThan(pdf.Pages[0].Height.Point));
         Assert.That(pdf.Pages[0].Contents.Elements.Count, Is.Positive);
+        if (extension != "rtf")
+            await CheckAlternativeConversion(path, ConversionOptions.DocToDocx, ConversionOptions.DocxNet);
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
     }
 

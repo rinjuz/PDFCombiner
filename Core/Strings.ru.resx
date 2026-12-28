@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Все</value></data>
   <data name="Remove" xml:space="preserve"><value>Убрать из списка</value></data>
   <data name="Drop" xml:space="preserve"><value>Перетащите сюда документы или изображения</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF, TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Открыть</value></data>
   <data name="Save" xml:space="preserve"><value>Создать PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Чтение файла «{0}»…</value></data>
@@ -51,5 +51,8 @@
   <data name="Queued" xml:space="preserve"><value>В очереди</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Чтение…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Преобразование в PDF…</value></data>
-  <data name="UseWordForRtf" xml:space="preserve"><value>Использовать Microsoft Word для файлов RTF</value></data>
+  <data name="Conversions" xml:space="preserve"><value>Преобразование файлов</value></data>
+  <data name="EnabledOptions" xml:space="preserve"><value>Включено параметров: {0}</value></data>
+  <data name="Skip" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="Stop" xml:space="preserve"><value>Прервать</value></data>
 </root>

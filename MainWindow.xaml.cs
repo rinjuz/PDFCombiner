@@ -47,7 +47,7 @@ namespace PDFCombiner
 
         private string language = "";
         private ElementTheme theme = ElementTheme.Default;
-        internal bool UseWordForRtf { get; private set; } = true;
+        internal ConversionOptions Conversions { get; private set; }
 
         private void LoadPreferences()
         {
@@ -58,7 +58,13 @@ namespace PDFCombiner
                 {
                     if (Languages.Any(item => item.Code == code)) language = code;
                     if (Enum.TryParse<ElementTheme>(value, out var saved) && Enum.IsDefined(saved)) theme = saved;
-                    if (options.Length > 0 && bool.TryParse(options[0], out bool useWord)) UseWordForRtf = useWord;
+                    if (options.Length > 0)
+                    {
+                        if (bool.TryParse(options[0], out bool useWord))
+                            Conversions = useWord ? ConversionOptions.Default : ConversionOptions.RtfNet;
+                        else if (Enum.TryParse<ConversionOptions>(options[0], out var conversions))
+                            Conversions = conversions;
+                    }
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -92,18 +98,49 @@ namespace PDFCombiner
                 ItemsSource = new[] { labels.SystemDefault, labels.Light, labels.Dark },
                 SelectedIndex = (int)theme
             };
-            var rtf = new CheckBox
+            var conversions = new ComboBox
             {
-                Content = new TextBlock { Text = labels.UseWordForRtf, TextWrapping = TextWrapping.Wrap },
-                IsChecked = UseWordForRtf,
-                Visibility = PdfSource.WordAvailable ? Visibility.Visible : Visibility.Collapsed
+                Header = labels.Conversions,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                IsTextSearchEnabled = false
+            };
+            var pending = Conversions;
+            void AddOption(ConversionOptions flag, string text)
+            {
+                var check = new CheckBox
+                {
+                    Content = text, IsChecked = pending.HasFlag(flag),
+                    IsHitTestVisible = false, IsTabStop = false
+                };
+                conversions.Items.Add(new ComboBoxItem { Content = check, Tag = flag });
+            }
+            if (PdfSource.WordAvailable) AddOption(ConversionOptions.RtfNet, "RTF → PDF (.NET)");
+            AddOption(ConversionOptions.DocToDocx, "DOC → DOCX");
+            AddOption(ConversionOptions.XlsToXlsx, "XLS → XLSX");
+            AddOption(ConversionOptions.PptToPptx, "PPT → PPTX");
+            AddOption(ConversionOptions.DocxNet, "DOCX → PDF (.NET)");
+            AddOption(ConversionOptions.XlsxNet, "XLSX → PDF (.NET)");
+            AddOption(ConversionOptions.PptxNet, "PPTX → PDF (.NET)");
+            void UpdateSummary()
+            {
+                int count = conversions.Items.Cast<ComboBoxItem>().Count(item => pending.HasFlag((ConversionOptions)item.Tag));
+                conversions.PlaceholderText = string.Format(labels.EnabledOptions, count);
+            }
+            UpdateSummary();
+            conversions.SelectionChanged += (_, _) =>
+            {
+                if (conversions.SelectedItem is not ComboBoxItem { Tag: ConversionOptions flag, Content: CheckBox check }) return;
+                pending ^= flag;
+                check.IsChecked = pending.HasFlag(flag);
+                conversions.SelectedIndex = -1;
+                UpdateSummary();
             };
             var dialog = new ContentDialog
             {
                 XamlRoot = Root.XamlRoot,
                 RequestedTheme = Root.ActualTheme,
                 Title = labels.Settings,
-                Content = new StackPanel { Spacing = 16, Children = { languages, themes, rtf } },
+                Content = new StackPanel { Spacing = 16, Children = { languages, themes, conversions } },
                 PrimaryButtonText = labels.Apply,
                 CloseButtonText = labels.Cancel,
                 DefaultButton = ContentDialogButton.Primary
@@ -112,12 +149,12 @@ namespace PDFCombiner
 
             language = languages.SelectedIndex > 0 ? Languages[languages.SelectedIndex - 1].Code : "";
             theme = (ElementTheme)themes.SelectedIndex;
-            UseWordForRtf = rtf.IsChecked == true;
+            Conversions = pending;
             ApplyPreferences();
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(PreferencesPath)!);
-                File.WriteAllLines(PreferencesPath, new[] { language, theme.ToString(), UseWordForRtf.ToString() });
+                File.WriteAllLines(PreferencesPath, new[] { language, theme.ToString(), Conversions.ToString() });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

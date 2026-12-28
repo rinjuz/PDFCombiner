@@ -28,6 +28,7 @@ internal static class RtfReader
         int fallback = 0;
         for (int i = 0; i < source.Length;)
         {
+            if ((i & 4095) == 0) output.Token.ThrowIfCancellationRequested();
             char c = source[i++];
             switch (c)
             {

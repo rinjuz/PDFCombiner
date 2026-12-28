@@ -10,13 +10,7 @@ PDFCombiner는 여러 PDF와 이미지를 하나의 PDF로 합치는 **무료 Wi
 
 **지원 형식** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (첫 프레임만 사용), 여러 페이지로 된 TIFF.
 
-Microsoft Word가 설치되어 있으면 Word를 통해 원래 레이아웃을 유지하면서 DOC, DOCX, RTF를 PDF로 직접 내보냅니다. Word가 없으면 DOCX와 RTF의 서식이 단순화됩니다. DOC에는 Word가 필요합니다.
-
-Word가 느리면 설정에서 **RTF 파일에 Microsoft Word 사용**을 해제하세요. 목록의 RTF 파일이 간소화된 서식으로 다시 로드됩니다.
-
-XLS 및 XLSX 파일에는 Microsoft Excel이 필요합니다. 각 시트의 인쇄 영역 및 페이지 설정이 유지됩니다.
-
-PPT 및 PPTX 파일에는 Microsoft PowerPoint가 필요합니다. PDF로 저장할 때 슬라이드 크기와 레이아웃이 유지됩니다.
+설정에서 DOC → DOCX, XLS → XLSX, PPT → PPTX를 개별적으로 선택할 수 있습니다. Office가 임시 복사본을 만듭니다. RTF, DOCX, XLSX, PPTX는 .NET을 사용하여 간소화된 서식으로 PDF로 변환할 수 있습니다. 로딩 중에 현재 파일을 건너뛰거나 대기열을 중단할 수 있습니다.
 
 ## PDF 만들기
 

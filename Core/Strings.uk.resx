@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Усі</value></data>
   <data name="Remove" xml:space="preserve"><value>Вилучити зі списку</value></data>
   <data name="Drop" xml:space="preserve"><value>Перетягніть сюди документи або зображення</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF та багатосторінкові TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF, TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Відкрити</value></data>
   <data name="Save" xml:space="preserve"><value>Створити PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Читання файлу «{0}»…</value></data>
@@ -51,5 +51,8 @@
   <data name="Queued" xml:space="preserve"><value>У черзі</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Читання…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Перетворення на PDF…</value></data>
-  <data name="UseWordForRtf" xml:space="preserve"><value>Використовувати Microsoft Word для файлів RTF</value></data>
+  <data name="Conversions" xml:space="preserve"><value>Перетворення файлів</value></data>
+  <data name="EnabledOptions" xml:space="preserve"><value>Увімкнено параметрів: {0}</value></data>
+  <data name="Skip" xml:space="preserve"><value>Пропустити</value></data>
+  <data name="Stop" xml:space="preserve"><value>Перервати</value></data>
 </root>

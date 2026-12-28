@@ -15,16 +15,21 @@ internal sealed class DocumentSource
     private double width = 595, height = 842, left = 54, right = 54, top = 54, bottom = 54;
     private double y = 54, lineWidth, lineHeight;
     private double Available => width - left - right;
-    public int PageCount => pages.Count;
+    private readonly List<(double Width, double Height, Action<XGraphics> Draw)> fixedPages = [];
+    public int PageCount => fixedPages.Count > 0 ? fixedPages.Count : pages.Count;
+    internal CancellationToken Token { get; private init; }
+
+    internal void AddPage(double width, double height, Action<XGraphics> draw) =>
+        fixedPages.Add((width, height, draw));
     public string? Alignment { get; set; }
 
     static DocumentSource() => GlobalFontSettings.UseWindowsFontsUnderWindows = true;
 
     public static bool Supports(string path) => Path.GetExtension(path).ToLowerInvariant() is ".docx" or ".doc" or ".rtf";
 
-    public static DocumentSource Read(string path)
+    public static DocumentSource Read(string path, CancellationToken token = default)
     {
-        var result = new DocumentSource();
+        var result = new DocumentSource { Token = token };
         switch (Path.GetExtension(path).ToLowerInvariant())
         {
             case ".doc":
@@ -35,9 +40,15 @@ internal sealed class DocumentSource
             case ".rtf":
                 RtfReader.Read(path, result);
                 break;
+            case ".xlsx":
+                XlsxReader.Read(path, result);
+                break;
+            case ".pptx":
+                PptxReader.Read(path, result);
+                break;
         }
         result.Flush();
-        if (result.pages.All(p => p.Count == 0))
+        if (result.fixedPages.Count == 0 && result.pages.All(p => p.Count == 0))
             throw new InvalidDataException(Labels.Current.Empty);
         return result;
     }
@@ -52,6 +63,15 @@ internal sealed class DocumentSource
     public void AppendPage(PdfDocument output, int number)
     {
         var page = output.AddPage();
+        if (fixedPages.Count > 0)
+        {
+            var item = fixedPages[number - 1];
+            page.Width = XUnit.FromPoint(item.Width);
+            page.Height = XUnit.FromPoint(item.Height);
+            using var canvas = XGraphics.FromPdfPage(page);
+            item.Draw(canvas);
+            return;
+        }
         page.Width = XUnit.FromPoint(width);
         page.Height = XUnit.FromPoint(height);
         using var graphics = XGraphics.FromPdfPage(page);
@@ -155,6 +175,7 @@ internal sealed class DocumentSource
         value = value.Replace("\t", "    ");
         for (int i = 0; i < value.Length;)
         {
+            Token.ThrowIfCancellationRequested();
             int start = i++;
             while (i < value.Length && char.IsWhiteSpace(value[i]) == char.IsWhiteSpace(value[start]) && i - start < 256)
                 i++;

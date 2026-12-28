@@ -94,7 +94,11 @@
             </StackPanel>
             <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Open, Mode=OneWay}" Click="OpenSavedPdf" Padding="20,8"
                     Visibility="{x:Bind ViewModel.CanOpen, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.SavedPath, Mode=OneWay}"/>
-            <Button Grid.Column="2" Content="{x:Bind ViewModel.Labels.Save, Mode=OneWay}" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+            <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Skip, Mode=OneWay}" Click="{x:Bind ViewModel.Skip}"
+                    Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay}"/>
+            <Button Grid.Column="2" Content="{x:Bind ViewModel.Labels.Stop, Mode=OneWay}" Click="{x:Bind ViewModel.Stop}"
+                    Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay}"/>
+            <Button Grid.Column="2" Visibility="{x:Bind ViewModel.IsIdle, Mode=OneWay}" Content="{x:Bind ViewModel.Labels.Save, Mode=OneWay}" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
                     Style="{ThemeResource AccentButtonStyle}" Padding="24,8"/>
         </Grid>
     </Grid>

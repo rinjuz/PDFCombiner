@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Todas</value></data>
   <data name="Remove" xml:space="preserve"><value>Remover da lista</value></data>
   <data name="Drop" xml:space="preserve"><value>Solte documentos ou imagens aqui</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF e TIFF de várias páginas</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF, TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Abrir</value></data>
   <data name="Save" xml:space="preserve"><value>Criar PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Lendo “{0}”…</value></data>
@@ -51,5 +51,8 @@
   <data name="Queued" xml:space="preserve"><value>Na fila</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Lendo…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Convertendo em PDF…</value></data>
-  <data name="UseWordForRtf" xml:space="preserve"><value>Usar o Microsoft Word para arquivos RTF</value></data>
+  <data name="Conversions" xml:space="preserve"><value>Conversão de arquivos</value></data>
+  <data name="EnabledOptions" xml:space="preserve"><value>Opções ativas: {0}</value></data>
+  <data name="Skip" xml:space="preserve"><value>Pular</value></data>
+  <data name="Stop" xml:space="preserve"><value>Interromper</value></data>
 </root>

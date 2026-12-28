@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -46,7 +47,7 @@ public class ImportTests
                 vm.Files[0].Selection = "2";
             }
         };
-        var errors = await vm.ImportAsync([rtf, Path.Combine(directory, "missing.rtf"), rtf], false);
+        var errors = await vm.ImportAsync([rtf, Path.Combine(directory, "missing.rtf"), rtf], ConversionOptions.RtfNet);
         Assert.That(queued && firstReady, Is.True);
         Assert.That(progress, Is.EqualTo(new[] { 1d / 3, 2d / 3, 1d }));
         Assert.That(errors.Single(), Does.Contain("missing.rtf"));
@@ -57,14 +58,80 @@ public class ImportTests
     }
 
     [Test]
+    public async Task SkipRemovesOnlyCurrentFile()
+    {
+        var vm = new MainPageViewModel();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(vm.Status) && vm.Status.StartsWith("2 / 3")) vm.Skip();
+        };
+        var errors = await vm.ImportAsync([rtf, Path.Combine(directory, "skip.rtf"), rtf], ConversionOptions.RtfNet);
+        Assert.That(errors, Is.Empty);
+        Assert.That(vm.Files.Count, Is.EqualTo(2));
+        Assert.That(vm.Files.All(r => r.IsReady && r.FilePath == rtf), Is.True);
+        Assert.That(vm.IsIdle && vm.CanSave, Is.True);
+    }
+
+    [Test]
+    public async Task StopKeepsCompletedRowsAndAllowsNextBatch()
+    {
+        var vm = new MainPageViewModel();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(vm.Status) && vm.Status.StartsWith("2 / 3")) vm.Stop();
+        };
+        var errors = await vm.ImportAsync([rtf, rtf, rtf], ConversionOptions.RtfNet);
+        Assert.That(errors, Is.Empty);
+        Assert.That(vm.Files.Single().IsReady && vm.CanSave && vm.IsIdle, Is.True);
+        Assert.That(await vm.ImportAsync([rtf], ConversionOptions.RtfNet), Is.Empty);
+        Assert.That(vm.Files.Count, Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task StopDuringSettingsReloadRestoresExistingSources()
+    {
+        string path = Path.Combine(directory, "book.xlsx");
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
+        {
+            void Part(string name, string xml)
+            {
+                using var writer = new StreamWriter(zip.CreateEntry(name).Open());
+                writer.Write(xml);
+            }
+            Part("xl/workbook.xml", """<workbook xmlns:r="urn:rels"><sheets><sheet name="Test" r:id="r1"/></sheets></workbook>""");
+            Part("xl/_rels/workbook.xml.rels", """<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>""");
+            Part("xl/worksheets/sheet1.xml", """<worksheet><sheetData><row><c r="A1"><v>123</v></c></row></sheetData></worksheet>""");
+        }
+        var vm = new MainPageViewModel();
+        Assert.That(await vm.ImportAsync([path, path], ConversionOptions.XlsxNet), Is.Empty);
+        var sources = vm.Files.Select(row => row.Source).ToArray();
+        vm.Files[0].Selection = "1";
+        bool stopped = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(vm.Status) && vm.IsImporting)
+            {
+                stopped = true;
+                vm.Stop();
+            }
+        };
+        Assert.That(await vm.ReloadAsync(ConversionOptions.Default), Is.Empty);
+        Assert.That(stopped && vm.CanSave && vm.IsIdle, Is.True);
+        Assert.That(vm.Files.Select(row => row.Source), Is.EqualTo(sources));
+        Assert.That(vm.Files[0].Selection, Is.EqualTo("1"));
+    }
+
+    [Test]
     public async Task ReloadKeepsSelectionAndRevalidatesPageCount()
     {
         var vm = new MainPageViewModel();
-        Assert.That(await vm.ImportAsync([rtf], false), Is.Empty);
+        Assert.That(await vm.ImportAsync([rtf], ConversionOptions.RtfNet), Is.Empty);
         var row = vm.Files.Single();
         row.Selection = "2";
         File.WriteAllText(rtf, @"{\rtf1 Short}");
-        Assert.That(await vm.ReloadRtfAsync(false), Is.Empty);
+        row.Queue();
+        row.Complete(await PdfSource.OpenAsync(rtf, ConversionOptions.RtfNet));
+        vm.Refresh();
         Assert.That(row.Pages, Is.EqualTo("1"));
         Assert.That(row.Selection, Is.EqualTo("2"));
         Assert.That(row.HasError, Is.True);
