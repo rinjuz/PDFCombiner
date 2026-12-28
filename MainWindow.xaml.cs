@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using PDFCombiner.Core;
 
@@ -106,6 +107,11 @@ namespace PDFCombiner
             var conversions = new ComboBox
             {
                 Header = labels.Conversions,
+                Description = new TextBlock
+                {
+                    Text = labels.ConversionHint,
+                    TextWrapping = TextWrapping.Wrap
+                },
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 IsTextSearchEnabled = false
             };
@@ -137,16 +143,41 @@ namespace PDFCombiner
                 conversions.SelectedIndex = -1;
                 UpdateSummary();
             };
+            var close = new Button
+            {
+                Content = new SymbolIcon(Symbol.Cancel),
+                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            AutomationProperties.SetName(close, labels.Close);
+            ToolTipService.SetToolTip(close, labels.Close);
+            var heading = new TextBlock
+            {
+                Text = labels.Settings,
+                Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"],
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap
+            };
+            Grid.SetColumn(close, 1);
+            var header = new Grid
+            {
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+                    new ColumnDefinition { Width = GridLength.Auto }
+                },
+                Children = { heading, close }
+            };
             var dialog = new ContentDialog
             {
                 XamlRoot = Root.XamlRoot,
                 RequestedTheme = Root.ActualTheme,
-                Title = labels.Settings,
-                Content = new StackPanel { Spacing = 16, Children = { languages, themes, conversions } },
-                PrimaryButtonText = labels.Apply,
-                CloseButtonText = labels.Cancel,
+                Content = new StackPanel { Spacing = 16, Children = { header, languages, themes, conversions } },
+                PrimaryButtonText = "OK",
                 DefaultButton = ContentDialogButton.Primary
             };
+            AutomationProperties.SetName(dialog, labels.Settings);
+            close.Click += (_, _) => dialog.Hide();
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
             language = languages.SelectedIndex > 0 ? Languages[languages.SelectedIndex - 1].Code : "";

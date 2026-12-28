@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>跟随 Windows</value></data>
   <data name="Light" xml:space="preserve"><value>浅色</value></data>
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
-  <data name="Apply" xml:space="preserve"><value>应用</value></data>
-  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
   <data name="Title" xml:space="preserve"><value>合并 PDF</value></data>
   <data name="Clear" xml:space="preserve"><value>全部清除</value></data>
   <data name="Add" xml:space="preserve"><value>添加文件</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>正在读取…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>正在转换为 {0}…</value></data>
   <data name="Conversions" xml:space="preserve"><value>文件转换</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>使用 .NET 转换速度更快，但可能会严重影响文档排版。</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>已启用 {0} 项</value></data>
   <data name="Skip" xml:space="preserve"><value>跳过</value></data>
+  <data name="Stopping" xml:space="preserve"><value>正在停止创建 PDF…</value></data>
   <data name="Stop" xml:space="preserve"><value>中止</value></data>
 </root>

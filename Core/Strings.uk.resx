@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>Як у Windows</value></data>
   <data name="Light" xml:space="preserve"><value>Світла</value></data>
   <data name="Dark" xml:space="preserve"><value>Темна</value></data>
-  <data name="Apply" xml:space="preserve"><value>Застосувати</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Скасувати</value></data>
   <data name="Title" xml:space="preserve"><value>Об’єднання PDF</value></data>
   <data name="Clear" xml:space="preserve"><value>Очистити все</value></data>
   <data name="Add" xml:space="preserve"><value>Додати файли</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>Читання…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Перетворення на {0}…</value></data>
   <data name="Conversions" xml:space="preserve"><value>Перетворення файлів</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>Перетворення засобами .NET відбувається швидше, але верстка документа може суттєво порушитися.</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>Увімкнено параметрів: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>Пропустити</value></data>
+  <data name="Stopping" xml:space="preserve"><value>Зупинення створення PDF…</value></data>
   <data name="Stop" xml:space="preserve"><value>Перервати</value></data>
 </root>

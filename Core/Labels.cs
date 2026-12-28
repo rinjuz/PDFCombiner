@@ -22,8 +22,6 @@ public sealed class Labels
     public string SystemDefault => Get(nameof(SystemDefault));
     public string Light => Get(nameof(Light));
     public string Dark => Get(nameof(Dark));
-    public string Apply => Get(nameof(Apply));
-    public string Cancel => Get(nameof(Cancel));
     public string Title => Get(nameof(Title));
     public string Clear => Get(nameof(Clear));
     public string Add => Get(nameof(Add));
@@ -46,8 +44,10 @@ public sealed class Labels
     public string ReadingStage => Get(nameof(ReadingStage));
     public string ConvertingStage => Get(nameof(ConvertingStage));
     public string Conversions => Get(nameof(Conversions));
+    public string ConversionHint => Get(nameof(ConversionHint));
     public string EnabledOptions => Get(nameof(EnabledOptions));
     public string Skip => Get(nameof(Skip));
+    public string Stopping => Get(nameof(Stopping));
     public string Stop => Get(nameof(Stop));
     public string ImportError => Get(nameof(ImportError));
     public string Result => Get(nameof(Result));

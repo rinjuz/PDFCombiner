@@ -21,12 +21,63 @@ public sealed partial class MainPageViewModel : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanOpen))]
     public partial string? SavedPath { get; private set; }
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsIdle))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsBusy))]
     public partial bool IsImporting { get; private set; }
-    public bool IsIdle => !IsImporting;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsIdle), nameof(IsBusy), nameof(CanEditFiles))]
+    public partial bool IsSaving { get; private set; }
+    public bool IsBusy => IsImporting || IsSaving;
+    public bool IsIdle => !IsBusy;
+    public bool CanEditFiles => !IsSaving;
+    [ObservableProperty] public partial bool CanStop { get; private set; } = true;
+    [ObservableProperty] public partial bool IsIndeterminate { get; private set; }
     [ObservableProperty] public partial double BatchProgress { get; private set; }
 
-    public void MarkSaved(string path)
+    public async Task SaveAsync(string path)
+    {
+        if (!IsIdle || !CanSave) return;
+        var sources = ReadySources.ToArray();
+        using var cancellation = new CancellationTokenSource();
+        var token = cancellation.Token;
+        current = cancellation;
+        SavedPath = null;
+        CanSave = false;
+        BatchProgress = 0;
+        IsIndeterminate = true;
+        IsSaving = true;
+        Status = Labels.Creating;
+        try
+        {
+            var progress = new Progress<int?>(percent =>
+            {
+                if (current != cancellation || token.IsCancellationRequested) return;
+                IsIndeterminate = !percent.HasValue;
+                if (percent.HasValue) BatchProgress = percent.Value / 100d;
+            });
+            var fileProgress = new Progress<SourceProgress?>(file =>
+            {
+                if (current != cancellation || token.IsCancellationRequested) return;
+                Status = file is { } source
+                    ? $"{source.Number} / {source.Total}   {Labels.Creating}   {source.Name}"
+                    : Labels.Creating;
+            });
+            await Task.Run(() => PdfSource.CombineAsync(sources, path, progress, token, fileProgress), token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            return;
+        }
+        finally
+        {
+            current = null;
+            IsSaving = false;
+            CanStop = true;
+            IsIndeterminate = false;
+            Refresh();
+        }
+        MarkSaved(path);
+    }
+
+    private void MarkSaved(string path)
     {
         SavedPath = path;
         Status = string.Format(Labels.Current.Saved, path);
@@ -48,6 +99,14 @@ public sealed partial class MainPageViewModel : ObservableObject
 
     public void Stop()
     {
+        if (IsSaving)
+        {
+            CanStop = false;
+            IsIndeterminate = true;
+            Status = Labels.Stopping;
+            current?.Cancel();
+            return;
+        }
         stop = true;
         Skip();
     }
@@ -150,7 +209,7 @@ public sealed partial class MainPageViewModel : ObservableObject
     {
         SavedPath = null;
         HasFiles = Files.Count > 0;
-        if (IsImporting) return;
+        if (IsBusy) return;
         var invalid = Files.FirstOrDefault(row => row.Error != null);
         int ready = Files.Count(row => row.IsReady);
         CanSave = ready > 0 && invalid == null;

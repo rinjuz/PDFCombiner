@@ -58,6 +58,31 @@ public class ImportTests
     }
 
     [Test]
+    public async Task StopSavingKeepsSelectionAndAllowsRetry()
+    {
+        var vm = new MainPageViewModel();
+        await vm.ImportAsync([rtf], ConversionOptions.RtfNet);
+        vm.Files[0].Selection = "2";
+        string destination = Path.Combine(directory, "result.pdf");
+        bool stopped = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (stopped || e.PropertyName != nameof(vm.Status) || vm.Status != Labels.Current.Creating) return;
+            stopped = true;
+            Assert.That(vm.IsSaving && vm.IsBusy && !vm.CanSave && !vm.IsImporting && !vm.CanEditFiles, Is.True);
+            vm.Stop();
+            Assert.That(vm.CanStop, Is.False);
+        };
+        await vm.SaveAsync(destination);
+        Assert.That(stopped && vm.IsIdle && vm.CanSave && !vm.CanOpen && vm.CanStop && vm.CanEditFiles, Is.True);
+        Assert.That(File.Exists(destination), Is.False);
+        Assert.That(vm.Files[0].Selection, Is.EqualTo("2"));
+        await vm.SaveAsync(destination);
+        Assert.That(vm.SavedPath, Is.EqualTo(destination));
+        Assert.That((await PdfSource.OpenAsync(destination)).PageCount, Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task SkipKeepsCurrentFileOutOfResult()
     {
         var vm = new MainPageViewModel();

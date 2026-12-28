@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>Windows 설정 사용</value></data>
   <data name="Light" xml:space="preserve"><value>라이트</value></data>
   <data name="Dark" xml:space="preserve"><value>다크</value></data>
-  <data name="Apply" xml:space="preserve"><value>적용</value></data>
-  <data name="Cancel" xml:space="preserve"><value>취소</value></data>
   <data name="Title" xml:space="preserve"><value>PDF 병합</value></data>
   <data name="Clear" xml:space="preserve"><value>모두 지우기</value></data>
   <data name="Add" xml:space="preserve"><value>파일 추가</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>읽는 중…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>{0}로 변환 중…</value></data>
   <data name="Conversions" xml:space="preserve"><value>파일 변환</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>.NET을 사용하면 변환 속도가 빨라지지만 문서 레이아웃이 크게 흐트러질 수 있습니다.</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>사용 중인 옵션: {0}개</value></data>
   <data name="Skip" xml:space="preserve"><value>건너뛰기</value></data>
+  <data name="Stopping" xml:space="preserve"><value>PDF 생성 중지 중…</value></data>
   <data name="Stop" xml:space="preserve"><value>중단</value></data>
 </root>

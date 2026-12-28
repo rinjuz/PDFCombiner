@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>Windows に合わせる</value></data>
   <data name="Light" xml:space="preserve"><value>ライト</value></data>
   <data name="Dark" xml:space="preserve"><value>ダーク</value></data>
-  <data name="Apply" xml:space="preserve"><value>適用</value></data>
-  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Title" xml:space="preserve"><value>PDF を結合</value></data>
   <data name="Clear" xml:space="preserve"><value>すべてクリア</value></data>
   <data name="Add" xml:space="preserve"><value>ファイルを追加</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>読み込み中…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>{0} に変換中…</value></data>
   <data name="Conversions" xml:space="preserve"><value>ファイル変換</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>.NET を使うと変換は速くなりますが、文書のレイアウトが大きく崩れることがあります。</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>有効な設定数: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>スキップ</value></data>
+  <data name="Stopping" xml:space="preserve"><value>PDF の作成を中止しています…</value></data>
   <data name="Stop" xml:space="preserve"><value>中止</value></data>
 </root>

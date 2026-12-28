@@ -40,7 +40,7 @@ public sealed partial class MainPage : Page
 
     private async void OnFilesDrop(object sender, DragEventArgs e)
     {
-        if (!IsEnabled || ViewModel.IsImporting || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        if (!IsEnabled || !ViewModel.IsIdle || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         e.Handled = true;
         e.AcceptedOperation = DataPackageOperation.Copy;
         var deferral = e.GetDeferral();
@@ -121,15 +121,11 @@ public sealed partial class MainPage : Page
             picker.FileTypeChoices.Add(Labels.Current.Document, new List<string> { ".pdf" });
             var file = await picker.PickSaveFileAsync();
             if (file == null) return;
-            string path = file.Path;
-            ViewModel.Status = Labels.Current.Creating;
-            var sources = ViewModel.ReadySources.ToArray();
-            await Task.Run(() => PdfSource.CombineAsync(sources, path));
-            ViewModel.MarkSaved(path);
+            IsEnabled = true;
+            await ViewModel.SaveAsync(file.Path);
         }
         catch (Exception ex)
         {
-            ViewModel.Refresh();
             await ShowError(Labels.Current.SaveError, ex.Message);
         }
         finally

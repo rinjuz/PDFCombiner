@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Graphics.Imaging;
 using NUnit.Framework;
@@ -52,6 +53,50 @@ public class PdfSourceTests
         first.Selection = "4, 1–2";
         await PdfSource.CombineAsync([second, first], destination);
         CheckWidths(500, 600, 400, 100, 200);
+    }
+
+    private sealed class RecordedProgress<T> : System.Collections.Generic.List<T>, IProgress<T>
+    {
+        public void Report(T value) => Add(value);
+    }
+
+    [Test]
+    public async Task ReportsSelectedPagesAcrossFilesThenIndeterminateWrite()
+    {
+        first.Selection = "2-3";
+        var second = await Create("second.pdf", 500, 600);
+        var progress = new RecordedProgress<int?>();
+        var files = new RecordedProgress<SourceProgress?>();
+        await PdfSource.CombineAsync([first, second], destination, progress, fileProgress: files);
+        Assert.That(files, Is.EqualTo(new SourceProgress?[]
+        {
+            new SourceProgress(1, 2, "first.pdf"),
+            new SourceProgress(2, 2, "second.pdf"),
+            null
+        }));
+        Assert.That(progress, Is.EqualTo(new int?[] { 25, 50, 75, 100, null }));
+        CheckWidths(200, 300, 500, 600);
+    }
+
+    private sealed class CancelAt(int? target, CancellationTokenSource cancellation) : IProgress<int?>
+    {
+        public void Report(int? value)
+        {
+            if (value == target) cancellation.Cancel();
+        }
+    }
+
+    [TestCase(25)]
+    [TestCase(null)]
+    public void StoppingDuringAssemblyOrBeforeWritePreservesDestination(int? percent)
+    {
+        File.WriteAllText(destination, "original");
+        using var cancellation = new CancellationTokenSource();
+        var progress = new CancelAt(percent, cancellation);
+        Assert.CatchAsync<OperationCanceledException>(() =>
+            PdfSource.CombineAsync([first], destination, progress, cancellation.Token));
+        Assert.That(File.ReadAllText(destination), Is.EqualTo("original"));
+        Assert.That(Directory.GetFiles(directory), Has.Length.EqualTo(2));
     }
 
     [Test]

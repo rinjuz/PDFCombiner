@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>Wie in Windows</value></data>
   <data name="Light" xml:space="preserve"><value>Hell</value></data>
   <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
-  <data name="Apply" xml:space="preserve"><value>Übernehmen</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Title" xml:space="preserve"><value>PDFs verbinden</value></data>
   <data name="Clear" xml:space="preserve"><value>Alle entfernen</value></data>
   <data name="Add" xml:space="preserve"><value>Dateien hinzufügen</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>Wird gelesen…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Wird in {0} konvertiert…</value></data>
   <data name="Conversions" xml:space="preserve"><value>Dateikonvertierung</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>Die Konvertierung mit .NET ist schneller, kann aber das Layout des Dokuments stark verändern.</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>Aktive Optionen: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>Überspringen</value></data>
+  <data name="Stopping" xml:space="preserve"><value>PDF-Erstellung wird abgebrochen…</value></data>
   <data name="Stop" xml:space="preserve"><value>Abbrechen</value></data>
 </root>

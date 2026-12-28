@@ -13,6 +13,8 @@ public readonly record struct ImportStage(string? TargetFormat)
     public static ImportStage Converting => new("PDF");
 }
 
+public readonly record struct SourceProgress(int Number, int Total, string Name);
+
 public sealed class PdfSource
 {
     public static IReadOnlyList<string> SupportedExtensions { get; } =
@@ -113,24 +115,52 @@ public sealed class PdfSource
             throw new InvalidDataException(string.Format(Labels.Current.Changed, Name));
     }
 
-    public static async Task CombineAsync(IReadOnlyList<PdfSource> sources, string destination)
+    // Report the percentage of selected pages added, or null during unmeasurable work.
+    public static async Task CombineAsync(IReadOnlyList<PdfSource> sources, string destination,
+        IProgress<int?>? progress = null, CancellationToken token = default,
+        IProgress<SourceProgress?>? fileProgress = null)
     {
+        token.ThrowIfCancellationRequested();
         destination = Path.GetFullPath(destination);
         if (sources.Any(s => string.Equals(s.FilePath, destination, StringComparison.OrdinalIgnoreCase)))
             throw new IOException(Labels.Current.Overwrite);
 
+        var selections = sources.Select(source => (source, pages: source.SelectedPages())).ToArray();
+        int total = selections.Sum(item => item.pages.Count());
         using var output = new PdfDocument();
-        foreach (var source in sources)
+        int? lastPercent = null;
+        void PageAdded()
         {
+            int percent = (int)(100L * output.PageCount / total);
+            if (percent == lastPercent) return;
+            lastPercent = percent;
+            progress?.Report(percent);
+        }
+
+        for (int i = 0; i < selections.Length; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            var (source, pages) = selections[i];
+            fileProgress?.Report(new SourceProgress(i + 1, selections.Length, source.Name));
+            if (source.plan.Application != null)
+            {
+                lastPercent = null;
+                progress?.Report(null);
+            }
             // Use the same renderer that determined the page numbers during import.
-            using var export = await source.plan.PrepareAsync(source.FilePath, default);
+            using var export = await source.plan.PrepareAsync(source.FilePath, token);
+            token.ThrowIfCancellationRequested();
             string path = export?.OutputPath ?? source.FilePath;
             if (source.plan.BuiltIn)
             {
-                var document = DocumentSource.Read(path);
+                var document = DocumentSource.Read(path, token);
                 source.CheckPageCount(document.PageCount);
-                foreach (int page in source.SelectedPages())
+                foreach (int page in pages)
+                {
+                    token.ThrowIfCancellationRequested();
                     document.AppendPage(output, page);
+                    PageAdded();
+                }
                 continue;
             }
 
@@ -139,18 +169,30 @@ public sealed class PdfSource
                 using var stream = File.OpenRead(source.FilePath);
                 using var image = await ImageSourceFile.OpenAsync(stream);
                 source.CheckPageCount(image.PageCount);
-                foreach (int page in source.SelectedPages())
+                foreach (int page in pages)
+                {
+                    token.ThrowIfCancellationRequested();
                     await image.AppendPageAsync(output, page);
+                    PageAdded();
+                }
                 continue;
             }
 
             using var input = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             source.CheckPageCount(input.PageCount);
             output.Version = Math.Max(output.Version, input.Version);
-            foreach (int page in source.SelectedPages())
+            foreach (int page in pages)
+            {
+                token.ThrowIfCancellationRequested();
                 output.AddPage(input.Pages[page - 1]);
+                PageAdded();
+            }
         }
 
+        token.ThrowIfCancellationRequested();
+        fileProgress?.Report(null);
+        progress?.Report(null);
+        token.ThrowIfCancellationRequested();
         // Replace the destination only after the entire PDF has been written.
         string temp = Path.Combine(Path.GetDirectoryName(destination)!, Path.GetRandomFileName());
         var outputStream = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite);
@@ -158,6 +200,7 @@ public sealed class PdfSource
         {
             using (outputStream)
                 output.Save(outputStream);
+            token.ThrowIfCancellationRequested();
             File.Move(temp, destination, overwrite: true);
         }
         finally

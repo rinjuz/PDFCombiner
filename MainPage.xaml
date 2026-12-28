@@ -37,7 +37,7 @@
                 <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Labels.Pages, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                 <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.Labels.Range, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
             </Grid>
-            <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Files}" SelectionMode="None"
+            <ListView Grid.Row="1" IsEnabled="{x:Bind ViewModel.CanEditFiles, Mode=OneWay}" ItemsSource="{x:Bind ViewModel.Files}" SelectionMode="None"
                       CanDragItems="{x:Bind ViewModel.IsIdle, Mode=OneWay}" CanReorderItems="{x:Bind ViewModel.IsIdle, Mode=OneWay}"
                       AllowDrop="True" AutomationProperties.Name="{x:Bind ViewModel.Labels.Files, Mode=OneWay}">
                 <ListView.ItemContainerStyle>
@@ -89,7 +89,8 @@
             <StackPanel VerticalAlignment="Center" Spacing="6">
                 <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar Maximum="1" Value="{x:Bind ViewModel.BatchProgress, Mode=OneWay}"
-                             Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay}"
+                             Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                             IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
                              AutomationProperties.Name="{x:Bind ViewModel.Status, Mode=OneWay}"/>
             </StackPanel>
             <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Open, Mode=OneWay}" Click="OpenSavedPdf" Padding="20,8"
@@ -97,7 +98,7 @@
             <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Skip, Mode=OneWay}" Click="{x:Bind ViewModel.Skip}"
                     Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay}"/>
             <Button Grid.Column="2" Content="{x:Bind ViewModel.Labels.Stop, Mode=OneWay}" Click="{x:Bind ViewModel.Stop}"
-                    Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay}"/>
+                    IsEnabled="{x:Bind ViewModel.CanStop, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}"/>
             <Button Grid.Column="2" Visibility="{x:Bind ViewModel.IsIdle, Mode=OneWay}" Content="{x:Bind ViewModel.Labels.Save, Mode=OneWay}" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
                     Style="{ThemeResource AccentButtonStyle}" Padding="24,8"/>
         </Grid>

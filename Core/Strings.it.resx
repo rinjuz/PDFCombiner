@@ -10,8 +10,6 @@
   <data name="SystemDefault" xml:space="preserve"><value>Come Windows</value></data>
   <data name="Light" xml:space="preserve"><value>Chiaro</value></data>
   <data name="Dark" xml:space="preserve"><value>Scuro</value></data>
-  <data name="Apply" xml:space="preserve"><value>Applica</value></data>
-  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
   <data name="Title" xml:space="preserve"><value>Unisci PDF</value></data>
   <data name="Clear" xml:space="preserve"><value>Cancella tutto</value></data>
   <data name="Add" xml:space="preserve"><value>Aggiungi file</value></data>
@@ -53,7 +51,9 @@
   <data name="ReadingStage" xml:space="preserve"><value>Lettura…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Conversione in {0}…</value></data>
   <data name="Conversions" xml:space="preserve"><value>Conversione file</value></data>
+  <data name="ConversionHint" xml:space="preserve"><value>La conversione con .NET è più veloce, ma può alterare notevolmente l’impaginazione del documento.</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>Opzioni attive: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>Salta</value></data>
+  <data name="Stopping" xml:space="preserve"><value>Interruzione della creazione del PDF…</value></data>
   <data name="Stop" xml:space="preserve"><value>Interrompi</value></data>
 </root>
