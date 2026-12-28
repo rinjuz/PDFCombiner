@@ -1,1 +1,33 @@
 # PDFCombiner
+
+**English** · [Русский](docs/README.ru.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md) · [Italiano](docs/README.it.md) · [Português](docs/README.pt.md) · [Українська](docs/README.uk.md) · [简体中文](docs/README.zh.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
+
+Combine PDFs and images into one PDF on Windows. Choose the pages you need from each file and arrange them in order. All processing happens on your computer.
+
+![PDFCombiner — Selecting pages from three PDFs](docs/screenshots/en.png)
+
+**Supported formats** · PDF, JPEG (JPG, JFIF), PNG, BMP, GIF (first frame only), multipage TIFF.
+
+## Create a PDF
+
+1. Drop files into the window or click **Add files**.
+2. Drag rows to change the file order.
+3. Leave **Pages to include** blank for all pages. Enter `1, 3-5` to include pages 1, 3, 4 and 5. Use ascending ranges and avoid duplicates within a row.
+4. Click **Create PDF…** and choose a new file name. Click **Open** to review the result.
+
+## Language and theme
+
+Click the gear next to **Combine PDFs**. Both settings follow Windows by default. Choose one of 11 languages and a light or dark theme independently. The app remembers your choices and uses English if your Windows language is unavailable.
+
+## Build and test
+
+On Windows, install the .NET 10 SDK and Windows App SDK development tools for WinUI 3. Run these commands from the repository root in PowerShell.
+
+```powershell
+dotnet build PDFCombiner.csproj -p:Platform=x64
+dotnet test PdfCombinerUnitTests
+```
+
+---
+
+[MIT license](LICENSE) · [Third-party notices](ThirdPartyNotices.txt)
