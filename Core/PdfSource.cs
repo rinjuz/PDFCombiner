@@ -24,7 +24,7 @@ public sealed class PdfSource
     private PdfSource(string path, int count)
     {
         FilePath = path;
-        PageCount = count > 0 ? count : throw new InvalidDataException("В документе нет страниц.");
+        PageCount = count > 0 ? count : throw new InvalidDataException(Labels.Current.Empty);
     }
 
     public static async Task<PdfSource> OpenAsync(string path)
@@ -53,12 +53,12 @@ public sealed class PdfSource
             var bounds = part.Split('-');
             if (bounds.Length > 2 || !int.TryParse(bounds[0], out int start) ||
                 !int.TryParse(bounds[^1], out int end) || start < 1 || end < start || end > count)
-                throw new FormatException($"Укажите страницы от 1 до {count} и диапазоны по возрастанию.");
+                throw new FormatException(string.Format(Labels.Current.Invalid, count));
 
             for (int page = start; page <= end; page++)
             {
                 if (!seen.Add(page))
-                    throw new FormatException($"Страница {page} указана дважды.");
+                    throw new FormatException(string.Format(Labels.Current.Duplicate, page));
                 pages.Add(page);
             }
         }
@@ -70,14 +70,14 @@ public sealed class PdfSource
     private void CheckPageCount(int count)
     {
         if (count != PageCount)
-            throw new InvalidDataException($"Количество страниц изменилось. Добавьте «{Name}» заново.");
+            throw new InvalidDataException(string.Format(Labels.Current.Changed, Name));
     }
 
     public static async Task CombineAsync(IReadOnlyList<PdfSource> sources, string destination)
     {
         destination = Path.GetFullPath(destination);
         if (sources.Any(s => string.Equals(s.FilePath, destination, StringComparison.OrdinalIgnoreCase)))
-            throw new IOException("Выберите другое имя, чтобы сохранить исходный файл.");
+            throw new IOException(Labels.Current.Overwrite);
 
         using var output = new PdfDocument();
         foreach (var source in sources)

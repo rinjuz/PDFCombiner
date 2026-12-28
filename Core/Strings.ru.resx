@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Language" xml:space="preserve"><value>Язык</value></data>
+  <data name="Theme" xml:space="preserve"><value>Тема</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Как в Windows</value></data>
+  <data name="Light" xml:space="preserve"><value>Светлая</value></data>
+  <data name="Dark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="Apply" xml:space="preserve"><value>Применить</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Title" xml:space="preserve"><value>Сборка PDF</value></data>
+  <data name="Clear" xml:space="preserve"><value>Очистить всё</value></data>
+  <data name="Add" xml:space="preserve"><value>Добавить файлы</value></data>
+  <data name="Hint" xml:space="preserve"><value>Перетаскивайте строки, чтобы изменить порядок. Укажите страницы через запятую (1, 3–5) или оставьте поле пустым, чтобы взять все.</value></data>
+  <data name="File" xml:space="preserve"><value>Файл</value></data>
+  <data name="Files" xml:space="preserve"><value>Файлы</value></data>
+  <data name="Pages" xml:space="preserve"><value>Страниц</value></data>
+  <data name="Range" xml:space="preserve"><value>Взять страницы</value></data>
+  <data name="Drag" xml:space="preserve"><value>Перетащить</value></data>
+  <data name="All" xml:space="preserve"><value>Все</value></data>
+  <data name="Remove" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="Drop" xml:space="preserve"><value>Перетащите сюда PDF или изображения</value></data>
+  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
+  <data name="Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Save" xml:space="preserve"><value>Создать PDF…</value></data>
+  <data name="Reading" xml:space="preserve"><value>Чтение файла «{0}»…</value></data>
+  <data name="ImportError" xml:space="preserve"><value>Не удалось открыть файлы</value></data>
+  <data name="Result" xml:space="preserve"><value>Результат</value></data>
+  <data name="Document" xml:space="preserve"><value>Документ PDF</value></data>
+  <data name="Creating" xml:space="preserve"><value>Создание PDF…</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Не удалось создать PDF</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Не удалось открыть PDF</value></data>
+  <data name="Viewer" xml:space="preserve"><value>Выберите приложение для просмотра PDF в настройках Windows.</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Saved" xml:space="preserve"><value>Сохранено в «{0}»</value></data>
+  <data name="Summary" xml:space="preserve"><value>Файлов — {0}     Страниц в результате — {1}</value></data>
+  <data name="Empty" xml:space="preserve"><value>В документе нет страниц.</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Укажите страницы от 1 до {0} и диапазоны по возрастанию.</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Страница {0} указана дважды.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Количество страниц изменилось. Добавьте «{0}» заново.</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Выберите другое имя, чтобы сохранить исходный файл.</value></data>
+</root>

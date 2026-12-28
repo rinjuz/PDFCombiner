@@ -6,27 +6,36 @@
     xmlns:vm="using:PDFCombiner.ViewModels">
     <Grid Padding="28,16,28,24" RowSpacing="16" RowDefinitions="Auto,Auto,*,Auto">
         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-            <TextBlock Text="Сборка PDF" Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Content="Очистить всё" Click="ClearFiles"
+            <Grid HorizontalAlignment="Left" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{x:Bind ViewModel.Labels.Title, Mode=OneWay}" TextWrapping="Wrap"
+                           Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Click="ShowSettings" Style="{ThemeResource SubtleButtonStyle}"
+                        VerticalAlignment="Center" Padding="8"
+                        AutomationProperties.Name="{x:Bind ViewModel.Labels.Settings, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.Labels.Settings, Mode=OneWay}">
+                    <FontIcon Glyph="&#xE713;" FontSize="18"/>
+                </Button>
+            </Grid>
+            <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Clear, Mode=OneWay}" Click="ClearFiles"
                     Visibility="{x:Bind ViewModel.HasFiles, Mode=OneWay}"/>
-            <Button Grid.Column="2" Click="AddFiles" AutomationProperties.Name="Добавить файлы" Style="{ThemeResource AccentButtonStyle}">
+            <Button Grid.Column="2" Click="AddFiles" AutomationProperties.Name="{x:Bind ViewModel.Labels.Add, Mode=OneWay}" Style="{ThemeResource AccentButtonStyle}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon Glyph="&#xE710;" FontSize="14"/>
-                    <TextBlock Text="Добавить файлы"/>
+                    <TextBlock Text="{x:Bind ViewModel.Labels.Add, Mode=OneWay}"/>
                 </StackPanel>
             </Button>
         </Grid>
         <TextBlock Grid.Row="1" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="Перетаскивайте строки, чтобы изменить порядок. Укажите страницы через запятую (1, 3–5) или оставьте поле пустым, чтобы взять все."/>
+            Text="{x:Bind ViewModel.Labels.Hint, Mode=OneWay}"/>
         <Grid Grid.Row="2" RowDefinitions="Auto,*" CornerRadius="8" BorderThickness="1"
               BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
             <Grid Padding="48,10,16,10" ColumnDefinitions="*,84,170,44" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                <TextBlock Text="Файл" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Grid.Column="1" Text="Страниц" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
-                <TextBlock Grid.Column="2" Text="Взять страницы" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                <TextBlock Text="{x:Bind ViewModel.Labels.File, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Labels.Pages, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.Labels.Range, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
             </Grid>
             <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Files}" SelectionMode="None"
-                      CanDragItems="True" CanReorderItems="True" AllowDrop="True" AutomationProperties.Name="Файлы">
+                      CanDragItems="True" CanReorderItems="True" AllowDrop="True" AutomationProperties.Name="{x:Bind ViewModel.Labels.Files, Mode=OneWay}">
                 <ListView.ItemContainerStyle>
                     <Style TargetType="ListViewItem">
                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -37,18 +46,18 @@
                     <DataTemplate x:DataType="vm:SourceRow">
                         <Grid ColumnDefinitions="32,*,84,170,44">
                             <FontIcon Glyph="&#xE700;" FontSize="16" HorizontalAlignment="Left"
-                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="Перетащить"/>
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind Labels.Drag, Mode=OneWay}"/>
                             <TextBlock Grid.Column="1" Text="{x:Bind Source.Name}" ToolTipService.ToolTip="{x:Bind Source.FilePath}"
                                        VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Grid.Column="2" Text="{x:Bind Source.PageCount}" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="3" Text="{x:Bind Selection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     PlaceholderText="Все" ToolTipService.ToolTip="{x:Bind Error, Mode=OneWay}"
-                                     AutomationProperties.Name="Взять страницы"/>
+                                     PlaceholderText="{x:Bind Labels.All, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Error, Mode=OneWay}"
+                                     AutomationProperties.Name="{x:Bind Labels.Range, Mode=OneWay}"/>
                             <Border Grid.Column="3" BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
                                     BorderThickness="2" CornerRadius="4" IsHitTestVisible="False"
                                     Visibility="{x:Bind HasError, Mode=OneWay}"/>
                             <Button Grid.Column="4" HorizontalAlignment="Right" Style="{ThemeResource SubtleButtonStyle}"
-                                    Click="Remove" ToolTipService.ToolTip="Убрать из списка" AutomationProperties.Name="Убрать из списка">
+                                    Click="Remove" ToolTipService.ToolTip="{x:Bind Labels.Remove, Mode=OneWay}" AutomationProperties.Name="{x:Bind Labels.Remove, Mode=OneWay}">
                                 <FontIcon Glyph="&#xE711;" FontSize="12"/>
                             </Button>
                         </Grid>
@@ -58,16 +67,16 @@
             <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="10" IsHitTestVisible="False"
                         Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
                 <FontIcon Glyph="&#xE8A5;" FontSize="38" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
-                <TextBlock Text="Перетащите сюда PDF или изображения" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}"/>
-                <TextBlock Text="JPEG, PNG, BMP, GIF и многостраничные TIFF" HorizontalAlignment="Center"
+                <TextBlock Text="{x:Bind ViewModel.Labels.Drop, Mode=OneWay}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                <TextBlock Text="{x:Bind ViewModel.Labels.Formats, Mode=OneWay}" HorizontalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Grid>
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
             <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
-            <Button Grid.Column="1" Content="Открыть" Click="OpenSavedPdf" Padding="20,8"
+            <Button Grid.Column="1" Content="{x:Bind ViewModel.Labels.Open, Mode=OneWay}" Click="OpenSavedPdf" Padding="20,8"
                     Visibility="{x:Bind ViewModel.CanOpen, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.SavedPath, Mode=OneWay}"/>
-            <Button Grid.Column="2" Content="Создать PDF…" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+            <Button Grid.Column="2" Content="{x:Bind ViewModel.Labels.Save, Mode=OneWay}" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
                     Style="{ThemeResource AccentButtonStyle}" Padding="24,8"/>
         </Grid>
     </Grid>

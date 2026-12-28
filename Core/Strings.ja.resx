@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Language" xml:space="preserve"><value>言語</value></data>
+  <data name="Theme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Windows に合わせる</value></data>
+  <data name="Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="Dark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Title" xml:space="preserve"><value>PDF を結合</value></data>
+  <data name="Clear" xml:space="preserve"><value>すべてクリア</value></data>
+  <data name="Add" xml:space="preserve"><value>ファイルを追加</value></data>
+  <data name="Hint" xml:space="preserve"><value>行をドラッグして並べ替えます。ページをカンマで区切って入力するか (1, 3–5)、全ページを含める場合は空欄にしてください。</value></data>
+  <data name="File" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Files" xml:space="preserve"><value>ファイル一覧</value></data>
+  <data name="Pages" xml:space="preserve"><value>ページ数</value></data>
+  <data name="Range" xml:space="preserve"><value>対象ページ</value></data>
+  <data name="Drag" xml:space="preserve"><value>ドラッグして並べ替え</value></data>
+  <data name="All" xml:space="preserve"><value>すべて</value></data>
+  <data name="Remove" xml:space="preserve"><value>一覧から削除</value></data>
+  <data name="Drop" xml:space="preserve"><value>ここに PDF または画像をドロップ</value></data>
+  <data name="Formats" xml:space="preserve"><value>JPEG、PNG、BMP、GIF、複数ページの TIFF</value></data>
+  <data name="Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Save" xml:space="preserve"><value>PDF を作成…</value></data>
+  <data name="Reading" xml:space="preserve"><value>「{0}」を読み込み中…</value></data>
+  <data name="ImportError" xml:space="preserve"><value>ファイルを開けませんでした</value></data>
+  <data name="Result" xml:space="preserve"><value>結合結果</value></data>
+  <data name="Document" xml:space="preserve"><value>PDF ドキュメント</value></data>
+  <data name="Creating" xml:space="preserve"><value>PDF を作成中…</value></data>
+  <data name="SaveError" xml:space="preserve"><value>PDF を作成できませんでした</value></data>
+  <data name="OpenError" xml:space="preserve"><value>PDF を開けませんでした</value></data>
+  <data name="Viewer" xml:space="preserve"><value>Windows の設定で PDF ビューアーを選択してください。</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Saved" xml:space="preserve"><value>「{0}」に保存しました</value></data>
+  <data name="Summary" xml:space="preserve"><value>ファイル数：{0}     出力ページ数：{1}</value></data>
+  <data name="Empty" xml:space="preserve"><value>文書にページがありません。</value></data>
+  <data name="Invalid" xml:space="preserve"><value>1～{0} のページ番号を指定し、範囲は昇順で入力してください。</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>ページ {0} が重複しています。</value></data>
+  <data name="Changed" xml:space="preserve"><value>ページ数が変わりました。「{0}」を再度追加してください。</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>元のファイルを残すため別の名前を指定してください。</value></data>
+</root>

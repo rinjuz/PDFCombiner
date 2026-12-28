@@ -20,12 +20,15 @@ public sealed partial class MainPage : Page
         AddHandler(DropEvent, new DragEventHandler(OnFilesDrop), true);
     }
 
+    private async void ShowSettings(object sender, RoutedEventArgs e) =>
+        await ((MainWindow)App.Window).ShowSettingsAsync();
+
     private void OnFilesDragOver(object sender, DragEventArgs e)
     {
         if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         e.Handled = true;
         e.AcceptedOperation = IsEnabled ? DataPackageOperation.Copy : DataPackageOperation.None;
-        if (IsEnabled) e.DragUIOverride.Caption = "Добавить файлы";
+        if (IsEnabled) e.DragUIOverride.Caption = Labels.Current.Add;
     }
 
     private async void OnFilesDrop(object sender, DragEventArgs e)
@@ -68,10 +71,10 @@ public sealed partial class MainPage : Page
             var paths = await getPaths();
             if (paths == null) return;
             if (paths.Length == 0)
-                errors.Add("Выберите PDF или изображения JPEG, PNG, BMP, GIF или TIFF.");
+                errors.Add(Labels.Current.Drop + Environment.NewLine + Labels.Current.Formats);
             foreach (string path in paths)
             {
-                ViewModel.Status = $"Чтение файла «{Path.GetFileName(path)}»…";
+                ViewModel.Status = string.Format(Labels.Current.Reading, Path.GetFileName(path));
                 try
                 {
                     ViewModel.Add(await Task.Run(() => PdfSource.OpenAsync(path)));
@@ -92,7 +95,7 @@ public sealed partial class MainPage : Page
             ViewModel.Refresh();
         }
         if (errors.Count > 0)
-            await ShowError("Не удалось открыть файлы", string.Join(Environment.NewLine, errors));
+            await ShowError(Labels.Current.ImportError, string.Join(Environment.NewLine, errors));
     }
 
     private void ClearFiles(object sender, RoutedEventArgs e) => ViewModel.Files.Clear();
@@ -110,14 +113,14 @@ public sealed partial class MainPage : Page
         {
             var picker = new FileSavePicker(App.Window.AppWindow.Id)
             {
-                SuggestedFileName = "Результат",
+                SuggestedFileName = Labels.Current.Result,
                 DefaultFileExtension = ".pdf"
             };
-            picker.FileTypeChoices.Add("Документ PDF", new List<string> { ".pdf" });
+            picker.FileTypeChoices.Add(Labels.Current.Document, new List<string> { ".pdf" });
             var file = await picker.PickSaveFileAsync();
             if (file == null) return;
             string path = file.Path;
-            ViewModel.Status = "Создание PDF…";
+            ViewModel.Status = Labels.Current.Creating;
             var sources = ViewModel.Files.Select(row => row.Source).ToArray();
             await Task.Run(() => PdfSource.CombineAsync(sources, path));
             ViewModel.MarkSaved(path);
@@ -125,7 +128,7 @@ public sealed partial class MainPage : Page
         catch (Exception ex)
         {
             ViewModel.Refresh();
-            await ShowError("Не удалось создать PDF", ex.Message);
+            await ShowError(Labels.Current.SaveError, ex.Message);
         }
         finally
         {
@@ -140,11 +143,11 @@ public sealed partial class MainPage : Page
         {
             var file = await StorageFile.GetFileFromPathAsync(path);
             if (!await Windows.System.Launcher.LaunchFileAsync(file))
-                await ShowError("Не удалось открыть PDF", "Выберите приложение для просмотра PDF в настройках Windows.");
+                await ShowError(Labels.Current.OpenError, Labels.Current.Viewer);
         }
         catch (Exception ex)
         {
-            await ShowError("Не удалось открыть PDF", ex.Message);
+            await ShowError(Labels.Current.OpenError, ex.Message);
         }
     }
 
@@ -153,9 +156,10 @@ public sealed partial class MainPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
             Title = title,
             Content = new ScrollViewer { Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap } },
-            CloseButtonText = "Закрыть"
+            CloseButtonText = Labels.Current.Close
         };
         await dialog.ShowAsync();
     }

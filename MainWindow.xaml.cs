@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using PDFCombiner.Core;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -15,6 +17,8 @@ namespace PDFCombiner
         public MainWindow()
         {
             InitializeComponent();
+            LoadPreferences();
+            ApplyPreferences();
 
             if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
             {
@@ -29,6 +33,91 @@ namespace PDFCombiner
 
             // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
+        }
+
+        private static readonly (string Code, string Name)[] Languages =
+        [
+            ("en", "English"), ("de", "Deutsch"), ("es", "Español"), ("fr", "Français"),
+            ("it", "Italiano"), ("pt", "Português"), ("ru", "Русский"), ("uk", "Українська"),
+            ("zh", "简体中文"), ("ja", "日本語"), ("ko", "한국어")
+        ];
+
+        private static readonly string PreferencesPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PDFCombiner", "settings.txt");
+
+        private string language = "";
+        private ElementTheme theme = ElementTheme.Default;
+
+        private void LoadPreferences()
+        {
+            try
+            {
+                if (!File.Exists(PreferencesPath)) return;
+                if (File.ReadAllLines(PreferencesPath) is [var code, var value])
+                {
+                    if (Languages.Any(item => item.Code == code)) language = code;
+                    if (Enum.TryParse<ElementTheme>(value, out var saved) && Enum.IsDefined(saved)) theme = saved;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+            }
+        }
+
+        private void ApplyPreferences()
+        {
+            Root.RequestedTheme = theme;
+            Labels.SetLanguage(language);
+            Root.Language = language == "" ? System.Globalization.CultureInfo.CurrentUICulture.Name : language;
+            if (RootFrame.Content is MainPage page) page.ViewModel.UpdateLanguage();
+        }
+
+        internal async Task ShowSettingsAsync()
+        {
+            var labels = Labels.Current;
+            var languages = new ComboBox
+            {
+                Header = labels.Language,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                ItemsSource = Languages.Select(item => item.Name).Prepend(labels.SystemDefault).ToArray(),
+                SelectedIndex = Array.FindIndex(Languages, item => item.Code == language) + 1
+            };
+            var themes = new ComboBox
+            {
+                Header = labels.Theme,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                ItemsSource = new[] { labels.SystemDefault, labels.Light, labels.Dark },
+                SelectedIndex = (int)theme
+            };
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Title = labels.Settings,
+                Content = new StackPanel { Spacing = 16, Children = { languages, themes } },
+                PrimaryButtonText = labels.Apply,
+                CloseButtonText = labels.Cancel,
+                DefaultButton = ContentDialogButton.Primary
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+            language = languages.SelectedIndex > 0 ? Languages[languages.SelectedIndex - 1].Code : "";
+            theme = (ElementTheme)themes.SelectedIndex;
+            ApplyPreferences();
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(PreferencesPath)!);
+                File.WriteAllLines(PreferencesPath, new[] { language, theme.ToString() });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                await new ContentDialog
+                {
+                    XamlRoot = Root.XamlRoot, RequestedTheme = Root.ActualTheme,
+                    Title = Labels.Current.Settings, Content = ex.Message, CloseButtonText = Labels.Current.Close
+                }.ShowAsync();
+            }
         }
     }
 }

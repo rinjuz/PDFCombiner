@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="Language" xml:space="preserve"><value>Lingua</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Come Windows</value></data>
+  <data name="Light" xml:space="preserve"><value>Chiaro</value></data>
+  <data name="Dark" xml:space="preserve"><value>Scuro</value></data>
+  <data name="Apply" xml:space="preserve"><value>Applica</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Title" xml:space="preserve"><value>Unisci PDF</value></data>
+  <data name="Clear" xml:space="preserve"><value>Cancella tutto</value></data>
+  <data name="Add" xml:space="preserve"><value>Aggiungi file</value></data>
+  <data name="Hint" xml:space="preserve"><value>Trascina le righe per riordinarle. Separa le pagine con virgole (1, 3–5) o lascia il campo vuoto per includerle tutte.</value></data>
+  <data name="File" xml:space="preserve"><value>File</value></data>
+  <data name="Files" xml:space="preserve"><value>File</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pagine</value></data>
+  <data name="Range" xml:space="preserve"><value>Pagine da includere</value></data>
+  <data name="Drag" xml:space="preserve"><value>Trascina per riordinare</value></data>
+  <data name="All" xml:space="preserve"><value>Tutte</value></data>
+  <data name="Remove" xml:space="preserve"><value>Rimuovi dall’elenco</value></data>
+  <data name="Drop" xml:space="preserve"><value>Trascina qui PDF o immagini</value></data>
+  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF e TIFF multipagina</value></data>
+  <data name="Open" xml:space="preserve"><value>Apri</value></data>
+  <data name="Save" xml:space="preserve"><value>Crea PDF…</value></data>
+  <data name="Reading" xml:space="preserve"><value>Lettura di «{0}»…</value></data>
+  <data name="ImportError" xml:space="preserve"><value>Impossibile aprire i file</value></data>
+  <data name="Result" xml:space="preserve"><value>Risultato</value></data>
+  <data name="Document" xml:space="preserve"><value>Documento PDF</value></data>
+  <data name="Creating" xml:space="preserve"><value>Creazione del PDF…</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Impossibile creare il PDF</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Impossibile aprire il PDF</value></data>
+  <data name="Viewer" xml:space="preserve"><value>Scegli un lettore PDF nelle impostazioni di Windows.</value></data>
+  <data name="Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Saved" xml:space="preserve"><value>Salvato in «{0}»</value></data>
+  <data name="Summary" xml:space="preserve"><value>File: {0}     Pagine totali: {1}</value></data>
+  <data name="Empty" xml:space="preserve"><value>Il documento non contiene pagine.</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Indica pagine da 1 a {0} e intervalli crescenti.</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>La pagina {0} è ripetuta.</value></data>
+  <data name="Changed" xml:space="preserve"><value>Numero di pagine cambiato. Aggiungi di nuovo «{0}».</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Scegli un altro nome per conservare il file originale.</value></data>
+</root>

@@ -6,6 +6,7 @@ namespace PDFCombiner.ViewModels;
 
 public sealed partial class MainPageViewModel : ObservableObject
 {
+    public Labels Labels => Labels.Current;
     public ObservableCollection<SourceRow> Files { get; } = [];
 
     [ObservableProperty] public partial string Status { get; set; } = "";
@@ -17,7 +18,7 @@ public sealed partial class MainPageViewModel : ObservableObject
     public void MarkSaved(string path)
     {
         SavedPath = path;
-        Status = $"Сохранено в «{path}»";
+        Status = string.Format(Labels.Current.Saved, path);
     }
 
     public bool IsEmpty => !HasFiles;
@@ -31,6 +32,14 @@ public sealed partial class MainPageViewModel : ObservableObject
 
     public void Add(PdfSource source) => Files.Add(new SourceRow(source, Refresh));
 
+    public void UpdateLanguage()
+    {
+        OnPropertyChanged(nameof(Labels));
+        foreach (var row in Files) row.UpdateLanguage();
+        if (SavedPath is string path) MarkSaved(path);
+        else Refresh();
+    }
+
     public void Refresh()
     {
         SavedPath = null;
@@ -39,12 +48,13 @@ public sealed partial class MainPageViewModel : ObservableObject
         CanSave = HasFiles && invalid == null;
         Status = invalid != null
             ? $"«{invalid.Source.Name}» — {invalid.Error}"
-            : $"Файлов — {Files.Count}     Страниц в результате — {Files.Sum(row => row.Count)}";
+            : string.Format(Labels.Current.Summary, Files.Count, Files.Sum(row => row.Count));
     }
 }
 
 public sealed partial class SourceRow(PdfSource source, Action refresh) : ObservableObject
 {
+    public Labels Labels => Labels.Current;
     public PdfSource Source { get; } = source;
     public int Count { get; private set; } = source.PageCount;
     public bool HasError => Error != null;
@@ -55,6 +65,18 @@ public sealed partial class SourceRow(PdfSource source, Action refresh) : Observ
     partial void OnSelectionChanged(string value)
     {
         Source.Selection = value;
+        Validate();
+        refresh();
+    }
+
+    public void UpdateLanguage()
+    {
+        OnPropertyChanged(nameof(Labels));
+        if (HasError) Validate();
+    }
+
+    private void Validate()
+    {
         try
         {
             Count = Source.SelectedPages().Count();
@@ -64,6 +86,5 @@ public sealed partial class SourceRow(PdfSource source, Action refresh) : Observ
         {
             Error = ex.Message;
         }
-        refresh();
     }
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="SystemDefault" xml:space="preserve"><value>Igual ao Windows</value></data>
+  <data name="Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Dark" xml:space="preserve"><value>Escuro</value></data>
+  <data name="Apply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Title" xml:space="preserve"><value>Combinar PDFs</value></data>
+  <data name="Clear" xml:space="preserve"><value>Limpar tudo</value></data>
+  <data name="Add" xml:space="preserve"><value>Adicionar arquivos</value></data>
+  <data name="Hint" xml:space="preserve"><value>Arraste as linhas para reordenar. Separe as páginas por vírgulas (1, 3–5) ou deixe em branco para incluir todas.</value></data>
+  <data name="File" xml:space="preserve"><value>Arquivo</value></data>
+  <data name="Files" xml:space="preserve"><value>Arquivos</value></data>
+  <data name="Pages" xml:space="preserve"><value>Páginas</value></data>
+  <data name="Range" xml:space="preserve"><value>Páginas a incluir</value></data>
+  <data name="Drag" xml:space="preserve"><value>Arraste para ordenar</value></data>
+  <data name="All" xml:space="preserve"><value>Todas</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remover da lista</value></data>
+  <data name="Drop" xml:space="preserve"><value>Solte PDFs ou imagens aqui</value></data>
+  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF e TIFF de várias páginas</value></data>
+  <data name="Open" xml:space="preserve"><value>Abrir</value></data>
+  <data name="Save" xml:space="preserve"><value>Criar PDF…</value></data>
+  <data name="Reading" xml:space="preserve"><value>Lendo “{0}”…</value></data>
+  <data name="ImportError" xml:space="preserve"><value>Não foi possível abrir os arquivos</value></data>
+  <data name="Result" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Document" xml:space="preserve"><value>Documento PDF</value></data>
+  <data name="Creating" xml:space="preserve"><value>Criando PDF…</value></data>
+  <data name="SaveError" xml:space="preserve"><value>Não foi possível criar o PDF</value></data>
+  <data name="OpenError" xml:space="preserve"><value>Não foi possível abrir o PDF</value></data>
+  <data name="Viewer" xml:space="preserve"><value>Escolha um leitor de PDF nas configurações do Windows.</value></data>
+  <data name="Close" xml:space="preserve"><value>Fechar</value></data>
+  <data name="Saved" xml:space="preserve"><value>Salvo em “{0}”</value></data>
+  <data name="Summary" xml:space="preserve"><value>Arquivos: {0}     Páginas finais: {1}</value></data>
+  <data name="Empty" xml:space="preserve"><value>O documento não tem páginas.</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Insira páginas de 1 a {0} e intervalos crescentes.</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>A página {0} está repetida.</value></data>
+  <data name="Changed" xml:space="preserve"><value>O número de páginas mudou. Adicione “{0}” novamente.</value></data>
+  <data name="Overwrite" xml:space="preserve"><value>Escolha outro nome para manter o arquivo original.</value></data>
+</root>
