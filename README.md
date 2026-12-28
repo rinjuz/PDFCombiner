@@ -36,6 +36,12 @@ dotnet build PDFCombiner.csproj -p:Platform=x64
 dotnet test PdfCombinerUnitTests
 ```
 
+### Portable version for Windows x64
+
+Run `.\installer\Build-Portable.ps1` in PowerShell from the repository root. The ZIP file appears in `installer\dist`.
+
+Extract the entire archive to a writable folder and run `PDFCombiner.exe`. Keep `portable.flag` next to the executable so the app saves preferences in `settings.txt` in the same folder. Copy the whole folder to move the app and its preferences to another computer.
+
 ### Windows x64 installer
 
 Install Inno Setup 7 and run these commands in PowerShell from the repository root.

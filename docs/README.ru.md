@@ -38,6 +38,12 @@ dotnet build PDFCombiner.csproj -p:Platform=x64
 dotnet test PdfCombinerUnitTests
 ```
 
+### Переносная версия для Windows x64
+
+Выполните `.\installer\Build-Portable.ps1` из корня репозитория в PowerShell. ZIP-архив появится в `installer\dist`.
+
+Распакуйте архив целиком в папку с правом записи и запустите `PDFCombiner.exe`. Оставьте файл `portable.flag` рядом с программой, чтобы она сохраняла настройки в `settings.txt` в той же папке. Для переноса на другой компьютер скопируйте всю папку.
+
 ### Установщик для Windows x64
 
 Установите Inno Setup 7 и выполните в PowerShell из корня репозитория следующие команды.

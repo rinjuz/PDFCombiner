@@ -43,8 +43,11 @@ namespace PDFCombiner
             ("zh", "简体中文"), ("ja", "日本語"), ("ko", "한국어")
         ];
 
-        private static readonly string PreferencesPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PDFCombiner", "settings.txt");
+        private static readonly string PreferencesPath =
+            File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.flag"))
+                ? Path.Combine(AppContext.BaseDirectory, "settings.txt")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "PDFCombiner", "settings.txt");
 
         private string language = "";
         private ElementTheme theme = ElementTheme.Default;
