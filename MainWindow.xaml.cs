@@ -47,16 +47,18 @@ namespace PDFCombiner
 
         private string language = "";
         private ElementTheme theme = ElementTheme.Default;
+        internal bool UseWordForRtf { get; private set; } = true;
 
         private void LoadPreferences()
         {
             try
             {
                 if (!File.Exists(PreferencesPath)) return;
-                if (File.ReadAllLines(PreferencesPath) is [var code, var value])
+                if (File.ReadAllLines(PreferencesPath) is [var code, var value, .. var options])
                 {
                     if (Languages.Any(item => item.Code == code)) language = code;
                     if (Enum.TryParse<ElementTheme>(value, out var saved) && Enum.IsDefined(saved)) theme = saved;
+                    if (options.Length > 0 && bool.TryParse(options[0], out bool useWord)) UseWordForRtf = useWord;
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -90,12 +92,18 @@ namespace PDFCombiner
                 ItemsSource = new[] { labels.SystemDefault, labels.Light, labels.Dark },
                 SelectedIndex = (int)theme
             };
+            var rtf = new CheckBox
+            {
+                Content = new TextBlock { Text = labels.UseWordForRtf, TextWrapping = TextWrapping.Wrap },
+                IsChecked = UseWordForRtf,
+                Visibility = PdfSource.WordAvailable ? Visibility.Visible : Visibility.Collapsed
+            };
             var dialog = new ContentDialog
             {
                 XamlRoot = Root.XamlRoot,
                 RequestedTheme = Root.ActualTheme,
                 Title = labels.Settings,
-                Content = new StackPanel { Spacing = 16, Children = { languages, themes } },
+                Content = new StackPanel { Spacing = 16, Children = { languages, themes, rtf } },
                 PrimaryButtonText = labels.Apply,
                 CloseButtonText = labels.Cancel,
                 DefaultButton = ContentDialogButton.Primary
@@ -104,11 +112,12 @@ namespace PDFCombiner
 
             language = languages.SelectedIndex > 0 ? Languages[languages.SelectedIndex - 1].Code : "";
             theme = (ElementTheme)themes.SelectedIndex;
+            UseWordForRtf = rtf.IsChecked == true;
             ApplyPreferences();
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(PreferencesPath)!);
-                File.WriteAllLines(PreferencesPath, new[] { language, theme.ToString() });
+                File.WriteAllLines(PreferencesPath, new[] { language, theme.ToString(), UseWordForRtf.ToString() });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {

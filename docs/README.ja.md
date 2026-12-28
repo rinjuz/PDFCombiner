@@ -12,6 +12,8 @@ PDFCombiner は、複数の PDF や画像を 1 つの PDF にまとめる **Wind
 
 Microsoft Word がインストールされている場合は、Word でレイアウトを維持したまま DOC、DOCX、RTF を直接 PDF に変換します。Word がない場合、DOCX と RTF の書式は簡略化されます。DOC には Word が必要です。
 
+Word での処理に時間がかかる場合は、設定の **RTF ファイルに Microsoft Word を使用する** をオフにします。一覧の RTF ファイルは簡略化された書式で再読み込みされます。
+
 XLS と XLSX には Microsoft Excel が必要です。各シートの印刷範囲とページ設定を維持して出力します。
 
 PPT と PPTX には Microsoft PowerPoint が必要です。スライドのサイズとレイアウトを維持したまま PDF に変換します。

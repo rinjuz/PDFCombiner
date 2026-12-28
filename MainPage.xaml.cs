@@ -20,20 +20,27 @@ public sealed partial class MainPage : Page
         AddHandler(DropEvent, new DragEventHandler(OnFilesDrop), true);
     }
 
-    private async void ShowSettings(object sender, RoutedEventArgs e) =>
-        await ((MainWindow)App.Window).ShowSettingsAsync();
+    private MainWindow Window => (MainWindow)App.Window;
+
+    private async void ShowSettings(object sender, RoutedEventArgs e)
+    {
+        bool previous = Window.UseWordForRtf;
+        await Window.ShowSettingsAsync();
+        if (previous != Window.UseWordForRtf)
+            await ShowImportErrors(await ViewModel.ReloadRtfAsync(Window.UseWordForRtf));
+    }
 
     private void OnFilesDragOver(object sender, DragEventArgs e)
     {
         if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         e.Handled = true;
-        e.AcceptedOperation = IsEnabled ? DataPackageOperation.Copy : DataPackageOperation.None;
-        if (IsEnabled) e.DragUIOverride.Caption = Labels.Current.Add;
+        e.AcceptedOperation = IsEnabled && ViewModel.IsIdle ? DataPackageOperation.Copy : DataPackageOperation.None;
+        if (IsEnabled && ViewModel.IsIdle) e.DragUIOverride.Caption = Labels.Current.Add;
     }
 
     private async void OnFilesDrop(object sender, DragEventArgs e)
     {
-        if (!IsEnabled || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        if (!IsEnabled || ViewModel.IsImporting || !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         e.Handled = true;
         e.AcceptedOperation = DataPackageOperation.Copy;
         var deferral = e.GetDeferral();
@@ -70,20 +77,11 @@ public sealed partial class MainPage : Page
         {
             var paths = await getPaths();
             if (paths == null) return;
+            IsEnabled = true;
             if (paths.Length == 0)
                 errors.Add(Labels.Current.Drop + Environment.NewLine + Labels.Current.Formats);
-            foreach (string path in paths)
-            {
-                ViewModel.Status = string.Format(Labels.Current.Reading, Path.GetFileName(path));
-                try
-                {
-                    ViewModel.Add(await Task.Run(() => PdfSource.OpenAsync(path)));
-                }
-                catch (Exception ex)
-                {
-                    errors.Add($"{Path.GetFileName(path)} — {ex.Message}");
-                }
-            }
+            else
+                errors = await ViewModel.ImportAsync(paths, Window.UseWordForRtf);
         }
         catch (Exception ex)
         {
@@ -92,8 +90,12 @@ public sealed partial class MainPage : Page
         finally
         {
             IsEnabled = true;
-            ViewModel.Refresh();
         }
+        await ShowImportErrors(errors);
+    }
+
+    private async Task ShowImportErrors(List<string> errors)
+    {
         if (errors.Count > 0)
             await ShowError(Labels.Current.ImportError, string.Join(Environment.NewLine, errors));
     }
@@ -121,7 +123,7 @@ public sealed partial class MainPage : Page
             if (file == null) return;
             string path = file.Path;
             ViewModel.Status = Labels.Current.Creating;
-            var sources = ViewModel.Files.Select(row => row.Source).ToArray();
+            var sources = ViewModel.Files.Select(row => row.Source!).ToArray();
             await Task.Run(() => PdfSource.CombineAsync(sources, path));
             ViewModel.MarkSaved(path);
         }

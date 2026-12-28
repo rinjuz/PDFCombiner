@@ -12,6 +12,8 @@ PDFCombiner는 여러 PDF와 이미지를 하나의 PDF로 합치는 **무료 Wi
 
 Microsoft Word가 설치되어 있으면 Word를 통해 원래 레이아웃을 유지하면서 DOC, DOCX, RTF를 PDF로 직접 내보냅니다. Word가 없으면 DOCX와 RTF의 서식이 단순화됩니다. DOC에는 Word가 필요합니다.
 
+Word가 느리면 설정에서 **RTF 파일에 Microsoft Word 사용**을 해제하세요. 목록의 RTF 파일이 간소화된 서식으로 다시 로드됩니다.
+
 XLS 및 XLSX 파일에는 Microsoft Excel이 필요합니다. 각 시트의 인쇄 영역 및 페이지 설정이 유지됩니다.
 
 PPT 및 PPTX 파일에는 Microsoft PowerPoint가 필요합니다. PDF로 저장할 때 슬라이드 크기와 레이아웃이 유지됩니다.

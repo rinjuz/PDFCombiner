@@ -40,6 +40,11 @@ public sealed class Labels
     public string Open => Get(nameof(Open));
     public string Save => Get(nameof(Save));
     public string Reading => Get(nameof(Reading));
+    public string Converting => Get(nameof(Converting));
+    public string Queued => Get(nameof(Queued));
+    public string ReadingStage => Get(nameof(ReadingStage));
+    public string ConvertingStage => Get(nameof(ConvertingStage));
+    public string UseWordForRtf => Get(nameof(UseWordForRtf));
     public string ImportError => Get(nameof(ImportError));
     public string Result => Get(nameof(Result));
     public string Document => Get(nameof(Document));

@@ -47,4 +47,9 @@
   <data name="InvalidDocument" xml:space="preserve"><value>잘못된 문서입니다.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>파일을 변환할 수 없습니다. Microsoft Excel이 설치되어 있고 사용 가능한지 확인하세요.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>파일을 변환할 수 없습니다. Microsoft PowerPoint이 설치되어 있고 사용 가능한지 확인하세요.</value></data>
+  <data name="Converting" xml:space="preserve"><value>“{0}” 파일을 PDF로 변환 중…</value></data>
+  <data name="Queued" xml:space="preserve"><value>대기 중</value></data>
+  <data name="ReadingStage" xml:space="preserve"><value>읽는 중…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>PDF로 변환 중…</value></data>
+  <data name="UseWordForRtf" xml:space="preserve"><value>RTF 파일에 Microsoft Word 사용</value></data>
 </root>

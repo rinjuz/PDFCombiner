@@ -12,6 +12,8 @@ PDFCombiner 是一款**免费的 Windows 应用**，可以将多个 PDF 和图�
 
 如果安装了 Microsoft Word，程序会使用它将 DOC、DOCX 和 RTF 直接导出为 PDF，保留原始排版。未安装 Word 时，DOCX 和 RTF 使用简化格式。DOC 需要 Word。
 
+如果 Word 处理 RTF 文件较慢，请在设置中取消勾选 **使用 Microsoft Word 处理 RTF 文件**。列表中的 RTF 文件将以简化格式重新加载。
+
 XLS 和 XLSX 需要 Microsoft Excel。导出时保留每个工作表的打印区域和页面设置。
 
 PPT 和 PPTX 需要 Microsoft PowerPoint。导出为 PDF 时保留幻灯片的尺寸和布局。

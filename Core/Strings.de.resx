@@ -47,4 +47,9 @@
   <data name="InvalidDocument" xml:space="preserve"><value>Ungültiges Dokument.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Die Datei kann nicht konvertiert werden. Prüfen Sie, ob Microsoft Excel installiert und verfügbar ist.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>Die Datei kann nicht konvertiert werden. Prüfen Sie, ob Microsoft PowerPoint installiert und verfügbar ist.</value></data>
+  <data name="Converting" xml:space="preserve"><value>„{0}“ wird in PDF konvertiert…</value></data>
+  <data name="Queued" xml:space="preserve"><value>In Warteschlange</value></data>
+  <data name="ReadingStage" xml:space="preserve"><value>Wird gelesen…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>Wird in PDF konvertiert…</value></data>
+  <data name="UseWordForRtf" xml:space="preserve"><value>Microsoft Word für RTF-Dateien verwenden</value></data>
 </root>

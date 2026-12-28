@@ -12,6 +12,8 @@ PDFCombiner ist eine **kostenlose Windows-App**, mit der Sie PDFs und Bilder zu 
 
 Ist Microsoft Word installiert, exportiert es DOC, DOCX und RTF direkt als PDF und behält das Layout bei. Ohne Word werden DOCX und RTF vereinfacht formatiert. DOC erfordert Word.
 
+Ist Word bei RTF-Dateien langsam, deaktivieren Sie **Microsoft Word für RTF-Dateien verwenden** in den Einstellungen. Die RTF-Dateien in der Liste werden mit vereinfachter Formatierung neu geladen.
+
 XLS und XLSX erfordern Microsoft Excel. Beim Export werden die Druckbereiche und Seiteneinstellungen jedes Blatts berücksichtigt.
 
 PPT und PPTX erfordern Microsoft PowerPoint. Beim PDF-Export bleiben Größe und Layout der Folien erhalten.

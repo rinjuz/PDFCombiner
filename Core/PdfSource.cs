@@ -7,6 +7,8 @@ using PdfSharp.Pdf.IO;
 
 namespace PDFCombiner.Core;
 
+public enum ImportStage { Reading, Converting }
+
 public sealed class PdfSource
 {
     public static IReadOnlyList<string> SupportedExtensions { get; } =
@@ -31,10 +33,15 @@ public sealed class PdfSource
         PageCount = count > 0 ? count : throw new InvalidDataException(Labels.Current.Empty);
     }
 
-    public static Task<PdfSource> OpenAsync(string path) =>
-        OpenAsync(path, OfficeConverter.GetApplicationType(path));
+    public static bool WordAvailable => Type.GetTypeFromProgID("Word.Application") != null;
 
-    internal static async Task<PdfSource> OpenAsync(string path, Type? officeType)
+    public static Task<PdfSource> OpenAsync(string path, bool useWordForRtf = true, IProgress<ImportStage>? progress = null)
+    {
+        bool builtInRtf = !useWordForRtf && Path.GetExtension(path).Equals(".rtf", StringComparison.OrdinalIgnoreCase);
+        return OpenAsync(path, builtInRtf ? null : OfficeConverter.GetApplicationType(path), progress);
+    }
+
+    internal static async Task<PdfSource> OpenAsync(string path, Type? officeType, IProgress<ImportStage>? progress = null)
     {
         path = Path.GetFullPath(path);
         if (officeType == null && OfficeConverter.IsWorkbook(path))
@@ -42,7 +49,9 @@ public sealed class PdfSource
         if (officeType == null && OfficeConverter.IsPresentation(path))
             throw new InvalidOperationException(Labels.Current.PowerPointRequired);
 
+        if (officeType != null) progress?.Report(ImportStage.Converting);
         using var export = officeType == null ? null : await OfficeConverter.ExportAsync(path, officeType);
+        progress?.Report(ImportStage.Reading);
         if (export != null || Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
         {
             using var document = PdfReader.Open(export?.PdfPath ?? path, PdfDocumentOpenMode.Import);

@@ -62,7 +62,9 @@ public class DocumentTests
         byte[] original = File.ReadAllBytes(path);
         int count = app.Presentations.Count;
         int security = app.AutomationSecurity;
-        var source = await PdfSource.OpenAsync(path);
+        var stages = new ImportStages();
+        var source = await PdfSource.OpenAsync(path, progress: stages);
+        Assert.That(stages, Is.EqualTo(new[] { ImportStage.Converting, ImportStage.Reading }));
         Assert.That(source.PageCount, Is.EqualTo(2));
         source.Selection = "2";
         await PdfSource.CombineAsync([source], destination);
@@ -109,7 +111,9 @@ public class DocumentTests
         finally { excel.Quit(); }
 
         byte[] original = File.ReadAllBytes(path);
-        var source = await PdfSource.OpenAsync(path);
+        var stages = new ImportStages();
+        var source = await PdfSource.OpenAsync(path, progress: stages);
+        Assert.That(stages, Is.EqualTo(new[] { ImportStage.Converting, ImportStage.Reading }));
         Assert.That(source.PageCount, Is.EqualTo(2));
         source.Selection = "2,1";
         await PdfSource.CombineAsync([source], destination);
@@ -147,7 +151,9 @@ public class DocumentTests
         }
         finally { word.Quit(0); }
         byte[] original = File.ReadAllBytes(path);
-        var source = await PdfSource.OpenAsync(path);
+        var stages = new ImportStages();
+        var source = await PdfSource.OpenAsync(path, progress: stages);
+        Assert.That(stages, Is.EqualTo(new[] { ImportStage.Converting, ImportStage.Reading }));
         Assert.That(source.PageCount, Is.EqualTo(2));
         source.Selection = "2";
         await PdfSource.CombineAsync([source], destination);

@@ -47,4 +47,9 @@
   <data name="InvalidDocument" xml:space="preserve"><value>文档格式无效。</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>无法转换文件。请确认 Microsoft Excel 已安装且可用。</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>无法转换文件。请确认 Microsoft PowerPoint 已安装且可用。</value></data>
+  <data name="Converting" xml:space="preserve"><value>正在将“{0}”转换为 PDF…</value></data>
+  <data name="Queued" xml:space="preserve"><value>排队中</value></data>
+  <data name="ReadingStage" xml:space="preserve"><value>正在读取…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>正在转换为 PDF…</value></data>
+  <data name="UseWordForRtf" xml:space="preserve"><value>使用 Microsoft Word 处理 RTF 文件</value></data>
 </root>

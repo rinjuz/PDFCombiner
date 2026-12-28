@@ -12,6 +12,8 @@ PDFCombiner es una **aplicación gratuita para Windows** que combina archivos PD
 
 Si Microsoft Word está instalado, exporta DOC, DOCX y RTF directamente a PDF conservando el diseño. Sin Word, se aplica un formato simplificado a DOCX y RTF. DOC requiere Word.
 
+Si Word tarda en procesar RTF, desactiva **Usar Microsoft Word para archivos RTF** en la configuración. Los archivos RTF de la lista se volverán a cargar con formato simplificado.
+
 XLS y XLSX requieren Microsoft Excel. Se respetan las áreas de impresión y la configuración de página de cada hoja.
 
 PPT y PPTX requieren Microsoft PowerPoint. El PDF conserva el tamaño y el diseño de las diapositivas.

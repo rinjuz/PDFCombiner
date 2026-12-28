@@ -47,4 +47,9 @@
   <data name="InvalidDocument" xml:space="preserve"><value>Неверный формат документа.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Невозможно преобразовать файл. Убедитесь, что Microsoft Excel установлен и доступен.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>Невозможно преобразовать файл. Убедитесь, что Microsoft PowerPoint установлен и доступен.</value></data>
+  <data name="Converting" xml:space="preserve"><value>Преобразование файла «{0}» в PDF…</value></data>
+  <data name="Queued" xml:space="preserve"><value>В очереди</value></data>
+  <data name="ReadingStage" xml:space="preserve"><value>Чтение…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>Преобразование в PDF…</value></data>
+  <data name="UseWordForRtf" xml:space="preserve"><value>Использовать Microsoft Word для файлов RTF</value></data>
 </root>
