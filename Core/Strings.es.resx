@@ -47,11 +47,11 @@
   <data name="InvalidDocument" xml:space="preserve"><value>Documento no válido.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>No se puede convertir el archivo. Comprueba que Microsoft Excel esté instalado y disponible.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>No se puede convertir el archivo. Comprueba que Microsoft PowerPoint esté instalado y disponible.</value></data>
-  <data name="Converting" xml:space="preserve"><value>Convirtiendo «{0}» a PDF…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Convirtiendo «{0}» a {1}…</value></data>
   <data name="NotLoaded" xml:space="preserve"><value>Sin cargar</value></data>
   <data name="Queued" xml:space="preserve"><value>En cola</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Leyendo…</value></data>
-  <data name="ConvertingStage" xml:space="preserve"><value>Convirtiendo a PDF…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>Convirtiendo a {0}…</value></data>
   <data name="Conversions" xml:space="preserve"><value>Conversión de archivos</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>Opciones activas: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>Omitir</value></data>

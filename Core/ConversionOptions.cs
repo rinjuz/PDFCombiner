@@ -37,7 +37,8 @@ internal readonly record struct ConversionPlan(Type? Application, string? Interm
         return new(application, intermediate, builtIn || (application == null && extension is ".rtf" or ".docx"));
     }
 
-    public Task<OfficeConverter?> PrepareAsync(string path, CancellationToken token) =>
+    public Task<OfficeConverter?> PrepareAsync(string path, CancellationToken token,
+        IProgress<ImportStage>? progress = null) =>
         Application == null ? Task.FromResult<OfficeConverter?>(null) :
-            OfficeConverter.ExportAsync(path, Application, Intermediate, BuiltIn, token);
+            OfficeConverter.ExportAsync(path, Application, Intermediate, BuiltIn, token, progress);
 }

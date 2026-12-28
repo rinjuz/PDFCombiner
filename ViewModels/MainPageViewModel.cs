@@ -94,9 +94,17 @@ public sealed partial class MainPageViewModel : ObservableObject
                 void SetStage(ImportStage stage)
                 {
                     if (!active || token.IsCancellationRequested) return;
-                    bool converting = stage == ImportStage.Converting;
-                    row.Stage = converting ? Labels.ConvertingStage : Labels.ReadingStage;
-                    string message = string.Format(converting ? Labels.Converting : Labels.Reading, row.Name);
+                    string message;
+                    if (stage.TargetFormat is string format)
+                    {
+                        row.Stage = string.Format(Labels.ConvertingStage, format);
+                        message = string.Format(Labels.Converting, row.Name, format);
+                    }
+                    else
+                    {
+                        row.Stage = Labels.ReadingStage;
+                        message = string.Format(Labels.Reading, row.Name);
+                    }
                     Status = $"{number} / {rows.Length}   {message}";
                 }
 

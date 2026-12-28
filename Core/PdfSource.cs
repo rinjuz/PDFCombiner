@@ -7,7 +7,11 @@ using PdfSharp.Pdf.IO;
 
 namespace PDFCombiner.Core;
 
-public enum ImportStage { Reading, Converting }
+public readonly record struct ImportStage(string? TargetFormat)
+{
+    public static ImportStage Reading => default;
+    public static ImportStage Converting => new("PDF");
+}
 
 public sealed class PdfSource
 {
@@ -60,8 +64,7 @@ public sealed class PdfSource
             if (DocumentSource.Supports(path)) throw new InvalidOperationException(Labels.Current.WordRequired);
         }
 
-        if (plan.Application != null) progress?.Report(ImportStage.Converting);
-        using var export = await plan.PrepareAsync(path, token);
+        using var export = await plan.PrepareAsync(path, token, progress);
         token.ThrowIfCancellationRequested();
         progress?.Report(ImportStage.Reading);
         string input = export?.OutputPath ?? path;

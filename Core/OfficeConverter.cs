@@ -9,8 +9,11 @@ internal sealed class OfficeConverter : IDisposable
     private readonly string? pdf;
     public string OutputPath => pdf ?? intermediate!;
 
-    private OfficeConverter(string? extension, bool builtIn)
+    private readonly IProgress<ImportStage>? progress;
+
+    private OfficeConverter(string? extension, bool builtIn, IProgress<ImportStage>? progress)
     {
+        this.progress = progress;
         string stem = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         if (extension != null) intermediate = stem + extension;
         if (!builtIn) pdf = stem + ".pdf";
@@ -33,15 +36,16 @@ internal sealed class OfficeConverter : IDisposable
     }
 
     public static async Task<OfficeConverter?> ExportAsync(string path, Type officeType,
-        string? extension, bool builtIn, CancellationToken token)
+        string? extension, bool builtIn, CancellationToken token, IProgress<ImportStage>? progress)
     {
-        var export = new OfficeConverter(extension, builtIn);
+        var export = new OfficeConverter(extension, builtIn, progress);
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
                 token.ThrowIfCancellationRequested();
+                progress?.Report(extension == null ? ImportStage.Converting : new ImportStage(extension[1..].ToUpperInvariant()));
                 if (IsWorkbook(path)) export.ExportWorkbook(path, officeType, token);
                 else if (IsPresentation(path))
                 {
@@ -70,6 +74,11 @@ internal sealed class OfficeConverter : IDisposable
         }
     }
 
+    private void ReportPdfAfterIntermediate()
+    {
+        if (intermediate != null && pdf != null) progress?.Report(ImportStage.Converting);
+    }
+
     private void ExportDocument(string source, Type wordType, CancellationToken token)
     {
         const int wdExportFormatPDF = 17, wdDoNotSaveChanges = 0, msoAutomationSecurityForceDisable = 3;
@@ -86,6 +95,7 @@ internal sealed class OfficeConverter : IDisposable
             token.ThrowIfCancellationRequested();
             if (intermediate != null) document.SaveAs(intermediate, 12, AddToRecentFiles: false); // wdFormatXMLDocument
             token.ThrowIfCancellationRequested();
+            ReportPdfAfterIntermediate();
             if (pdf != null) document.ExportAsFixedFormat(pdf, wdExportFormatPDF, OpenAfterExport: false);
         }
         finally
@@ -125,6 +135,7 @@ internal sealed class OfficeConverter : IDisposable
             if (intermediate != null) workbook.SaveAs(intermediate, 51, AddToMru: false); // xlOpenXMLWorkbook
             token.ThrowIfCancellationRequested();
             // Let Excel paginate all printable sheets using their saved page settings.
+            ReportPdfAfterIntermediate();
             if (pdf != null) workbook.ExportAsFixedFormat(xlTypePDF, pdf, IgnorePrintAreas: false, OpenAfterPublish: false);
         }
         finally
@@ -169,6 +180,7 @@ internal sealed class OfficeConverter : IDisposable
             token.ThrowIfCancellationRequested();
             if (intermediate != null) presentation.SaveAs(intermediate, 24); // ppSaveAsOpenXMLPresentation
             token.ThrowIfCancellationRequested();
+            ReportPdfAfterIntermediate();
             if (pdf != null) presentation.SaveAs(pdf, ppSaveAsPDF);
         }
         finally

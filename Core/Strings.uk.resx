@@ -47,11 +47,11 @@
   <data name="InvalidDocument" xml:space="preserve"><value>Неправильний формат документа.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft Excel встановлено й він доступний.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft PowerPoint встановлено й він доступний.</value></data>
-  <data name="Converting" xml:space="preserve"><value>Перетворення файлу «{0}» на PDF…</value></data>
+  <data name="Converting" xml:space="preserve"><value>Перетворення файлу «{0}» на {1}…</value></data>
   <data name="NotLoaded" xml:space="preserve"><value>Не завантажено</value></data>
   <data name="Queued" xml:space="preserve"><value>У черзі</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Читання…</value></data>
-  <data name="ConvertingStage" xml:space="preserve"><value>Перетворення на PDF…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>Перетворення на {0}…</value></data>
   <data name="Conversions" xml:space="preserve"><value>Перетворення файлів</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>Увімкнено параметрів: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>Пропустити</value></data>

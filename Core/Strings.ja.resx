@@ -47,11 +47,11 @@
   <data name="InvalidDocument" xml:space="preserve"><value>無効な文書です。</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>ファイルを変換できません。Microsoft Excel がインストールされ、使用可能であることを確認してください。</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>ファイルを変換できません。Microsoft PowerPoint がインストールされ、使用可能であることを確認してください。</value></data>
-  <data name="Converting" xml:space="preserve"><value>「{0}」を PDF に変換中…</value></data>
+  <data name="Converting" xml:space="preserve"><value>「{0}」を {1} に変換中…</value></data>
   <data name="NotLoaded" xml:space="preserve"><value>未読み込み</value></data>
   <data name="Queued" xml:space="preserve"><value>待機中</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>読み込み中…</value></data>
-  <data name="ConvertingStage" xml:space="preserve"><value>PDF に変換中…</value></data>
+  <data name="ConvertingStage" xml:space="preserve"><value>{0} に変換中…</value></data>
   <data name="Conversions" xml:space="preserve"><value>ファイル変換</value></data>
   <data name="EnabledOptions" xml:space="preserve"><value>有効な設定数: {0}</value></data>
   <data name="Skip" xml:space="preserve"><value>スキップ</value></data>

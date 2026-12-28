@@ -26,14 +26,19 @@ public class DocumentTests
     private async Task CheckAlternativeConversion(string path, ConversionOptions upgrade, ConversionOptions builtIn)
     {
         bool legacy = Path.GetExtension(path).Length == 4;
+        var intermediate = new ImportStage(Path.GetExtension(path)[1..].ToUpperInvariant() + "X");
         if (legacy)
         {
-            var modern = await PdfSource.OpenAsync(path, upgrade);
+            var officeStages = new ImportStages();
+            var modern = await PdfSource.OpenAsync(path, upgrade, officeStages);
+            Assert.That(officeStages, Is.EqualTo(new[] { intermediate, ImportStage.Converting, ImportStage.Reading }));
             Assert.That(modern.PageCount, Is.EqualTo(2));
         }
         var stages = new ImportStages();
         var source = await PdfSource.OpenAsync(path, upgrade | builtIn, stages);
-        Assert.That(stages.Contains(ImportStage.Converting), Is.EqualTo(legacy));
+        Assert.That(stages, Is.EqualTo(legacy
+            ? new[] { intermediate, ImportStage.Reading }
+            : new[] { ImportStage.Reading }));
         Assert.That(source.PageCount, Is.EqualTo(2));
         source.Selection = "2";
         string output = Path.Combine(directory, "managed.pdf");
