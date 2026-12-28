@@ -12,6 +12,8 @@ TestResults/
 *.binlog
 
 # WinUI and MSIX packaging
+/Publish/
+/installer/dist/
 AppPackages/
 BundleArtifacts/
 _pkginfo.txt

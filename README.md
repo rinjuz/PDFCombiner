@@ -36,6 +36,17 @@ dotnet build PDFCombiner.csproj -p:Platform=x64
 dotnet test PdfCombinerUnitTests
 ```
 
+### Windows x64 installer
+
+Install Inno Setup 7 and run these commands in PowerShell from the repository root.
+
+```powershell
+dotnet publish PDFCombiner.csproj -c Release -p:Platform=x64 -p:PublishProfile=FolderProfile --self-contained true
+& "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe" installer\PDFCombiner.iss
+```
+
+The setup EXE appears in `installer\dist`. It includes .NET and the Windows App SDK, installs PDFCombiner for the current user, and creates a Start menu shortcut.
+
 ---
 
 [MIT license](LICENSE) · [Third-party notices](ThirdPartyNotices.txt)
