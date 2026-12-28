@@ -10,4 +10,6 @@
     <Platform Solution="*|x86" Project="x86" />
     <Deploy />
   </Project>
+  <Project Path="Core/PDFCombiner.Core.csproj" />
+  <Project Path="PdfCombinerUnitTests/PdfCombinerUnitTests.csproj" />
 </Solution>

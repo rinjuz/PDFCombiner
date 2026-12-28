@@ -16,6 +16,12 @@ namespace PDFCombiner
         {
             InitializeComponent();
 
+            if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
+            {
+                presenter.PreferredMinimumWidth = 690;
+                presenter.PreferredMinimumHeight = 410;
+            }
+
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 

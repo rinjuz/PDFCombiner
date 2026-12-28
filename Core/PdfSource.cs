@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.IO;
+
+namespace PDFCombiner.Core;
+
+public sealed class PdfSource
+{
+    public string FilePath { get; }
+    public string Name => Path.GetFileName(FilePath);
+    public int PageCount { get; }
+    public string Selection { get; set; } = "";
+    private bool IsPdf => Path.GetExtension(FilePath).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+
+    private PdfSource(string path, int count)
+    {
+        FilePath = path;
+        PageCount = count > 0 ? count : throw new InvalidDataException("В документе нет страниц.");
+    }
+
+    public static async Task<PdfSource> OpenAsync(string path)
+    {
+        path = Path.GetFullPath(path);
+        if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            using var document = PdfReader.Open(path, PdfDocumentOpenMode.Import);
+            return new PdfSource(path, document.PageCount);
+        }
+
+        using var stream = File.OpenRead(path);
+        using var image = await ImageSourceFile.OpenAsync(stream);
+        return new PdfSource(path, image.PageCount);
+    }
+
+    internal static IEnumerable<int> ParsePages(string selection, int count)
+    {
+        if (string.IsNullOrWhiteSpace(selection))
+            return Enumerable.Range(1, count);
+
+        var pages = new List<int>();
+        var seen = new HashSet<int>();
+        foreach (var part in selection.Replace('–', '-').Replace('—', '-').Split(',', ';'))
+        {
+            var bounds = part.Split('-');
+            if (bounds.Length > 2 || !int.TryParse(bounds[0], out int start) ||
+                !int.TryParse(bounds[^1], out int end) || start < 1 || end < start || end > count)
+                throw new FormatException($"Укажите страницы от 1 до {count} и диапазоны по возрастанию.");
+
+            for (int page = start; page <= end; page++)
+            {
+                if (!seen.Add(page))
+                    throw new FormatException($"Страница {page} указана дважды.");
+                pages.Add(page);
+            }
+        }
+        return pages;
+    }
+
+    public IEnumerable<int> SelectedPages() => ParsePages(Selection, PageCount);
+
+    private void CheckPageCount(int count)
+    {
+        if (count != PageCount)
+            throw new InvalidDataException($"Количество страниц изменилось. Добавьте «{Name}» заново.");
+    }
+
+    public static async Task CombineAsync(IReadOnlyList<PdfSource> sources, string destination)
+    {
+        destination = Path.GetFullPath(destination);
+        if (sources.Any(s => string.Equals(s.FilePath, destination, StringComparison.OrdinalIgnoreCase)))
+            throw new IOException("Выберите другое имя, чтобы сохранить исходный файл.");
+
+        using var output = new PdfDocument();
+        foreach (var source in sources)
+        {
+            if (!source.IsPdf)
+            {
+                using var stream = File.OpenRead(source.FilePath);
+                using var image = await ImageSourceFile.OpenAsync(stream);
+                source.CheckPageCount(image.PageCount);
+                foreach (int page in source.SelectedPages())
+                    await image.AppendPageAsync(output, page);
+                continue;
+            }
+
+            using var input = PdfReader.Open(source.FilePath, PdfDocumentOpenMode.Import);
+            source.CheckPageCount(input.PageCount);
+            output.Version = Math.Max(output.Version, input.Version);
+            foreach (int page in source.SelectedPages())
+                output.AddPage(input.Pages[page - 1]);
+        }
+
+        // Replace the destination only after the entire PDF has been written.
+        string temp = Path.Combine(Path.GetDirectoryName(destination)!, Path.GetRandomFileName());
+        var outputStream = new FileStream(temp, FileMode.CreateNew, FileAccess.ReadWrite);
+        try
+        {
+            using (outputStream)
+                output.Save(outputStream);
+            File.Move(temp, destination, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
+    }
+}

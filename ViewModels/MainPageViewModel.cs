@@ -1,31 +1,58 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using PDFCombiner.Core;
+using System.Collections.ObjectModel;
 
-namespace PDFCombiner.ViewModels
+namespace PDFCombiner.ViewModels;
+
+public sealed partial class MainPageViewModel : ObservableObject
 {
-    /// <summary>
-    /// Sample ViewModel using CommunityToolkit.Mvvm source generators.
-    /// Uses <see cref="ObservableProperty"/> for change notification and
-    /// <see cref="RelayCommand"/> for command binding.
-    /// </summary>
-    public partial class MainPageViewModel : ObservableObject
+    public ObservableCollection<SourceRow> Files { get; } = [];
+
+    [ObservableProperty] public partial string Status { get; set; } = "";
+    [ObservableProperty] public partial bool CanSave { get; private set; }
+    public bool IsEmpty => !HasFiles;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsEmpty))] public partial bool HasFiles { get; private set; }
+
+    public MainPageViewModel()
     {
-        [ObservableProperty]
-        public partial string Greeting { get; set; } = "Hello, WinUI!";
+        Files.CollectionChanged += (_, _) => Refresh();
+        Refresh();
+    }
 
-        [ObservableProperty]
-        public partial int Counter { get; set; }
+    public void Add(PdfSource source) => Files.Add(new SourceRow(source, Refresh));
 
-        [RelayCommand]
-        private void Increment()
+    public void Refresh()
+    {
+        HasFiles = Files.Count > 0;
+        var invalid = Files.FirstOrDefault(row => row.Error != null);
+        CanSave = HasFiles && invalid == null;
+        Status = invalid != null
+            ? $"«{invalid.Source.Name}» — {invalid.Error}"
+            : $"Файлов — {Files.Count}     Страниц в результате — {Files.Sum(row => row.Count)}";
+    }
+}
+
+public sealed partial class SourceRow(PdfSource source, Action refresh) : ObservableObject
+{
+    public PdfSource Source { get; } = source;
+    public int Count { get; private set; } = source.PageCount;
+    public bool HasError => Error != null;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasError))]
+    public partial string? Error { get; private set; }
+    [ObservableProperty] public partial string Selection { get; set; } = source.Selection;
+
+    partial void OnSelectionChanged(string value)
+    {
+        Source.Selection = value;
+        try
         {
-            Counter++;
+            Count = Source.SelectedPages().Count();
+            Error = null;
         }
-
-        [RelayCommand]
-        private void Decrement()
+        catch (FormatException ex)
         {
-            Counter--;
+            Error = ex.Message;
         }
+        refresh();
     }
 }
