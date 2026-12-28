@@ -9,10 +9,12 @@ internal sealed class OfficeConverter : IDisposable
     private OfficeConverter() { }
 
     public static bool IsWorkbook(string path) => Path.GetExtension(path).ToLowerInvariant() is ".xls" or ".xlsx";
+    public static bool IsPresentation(string path) => Path.GetExtension(path).ToLowerInvariant() is ".ppt" or ".pptx";
 
     public static Type? GetApplicationType(string path)
     {
         if (IsWorkbook(path)) return Type.GetTypeFromProgID("Excel.Application");
+        if (IsPresentation(path)) return Type.GetTypeFromProgID("PowerPoint.Application");
         return DocumentSource.Supports(path) ? Type.GetTypeFromProgID("Word.Application") : null;
     }
 
@@ -27,6 +29,7 @@ internal sealed class OfficeConverter : IDisposable
             try
             {
                 if (IsWorkbook(path)) ExportWorkbook(path, export.PdfPath, officeType);
+                else if (IsPresentation(path)) ExportPresentation(path, export.PdfPath, officeType);
                 else ExportDocument(path, export.PdfPath, officeType);
                 completion.SetResult();
             }
@@ -109,6 +112,43 @@ internal sealed class OfficeConverter : IDisposable
                     Release((object?)workbooks);
                     Release((object?)excel);
                 }
+            }
+        }
+    }
+
+    private static void ExportPresentation(string source, string destination, Type powerPointType)
+    {
+        const int ppSaveAsPDF = 32, msoAutomationSecurityForceDisable = 3;
+        dynamic? app = null, presentations = null, presentation = null;
+        try
+        {
+            try { app = Activator.CreateInstance(powerPointType)!; }
+            catch (COMException ex)
+            {
+                throw new InvalidOperationException(Labels.Current.PowerPointRequired, ex);
+            }
+
+            presentations = app.Presentations;
+            // PowerPoint can share the user's running instance. Open a hidden copy and
+            // restore the application setting immediately after opening it.
+            int security = app.AutomationSecurity;
+            try
+            {
+                app.AutomationSecurity = msoAutomationSecurityForceDisable;
+                presentation = presentations.Open(source, ReadOnly: -1, Untitled: -1, WithWindow: 0);
+            }
+            finally { app.AutomationSecurity = security; }
+
+            presentation.SaveAs(destination, ppSaveAsPDF);
+        }
+        finally
+        {
+            try { presentation?.Close(); }
+            finally
+            {
+                Release((object?)presentation);
+                Release((object?)presentations);
+                Release((object?)app);
             }
         }
     }

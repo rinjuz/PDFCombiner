@@ -10,7 +10,8 @@ namespace PDFCombiner.Core;
 public sealed class PdfSource
 {
     public static IReadOnlyList<string> SupportedExtensions { get; } =
-        [".pdf", ".docx", ".doc", ".rtf", ".xls", ".xlsx", ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff"];
+        [".pdf", ".docx", ".doc", ".rtf", ".xls", ".xlsx", ".ppt", ".pptx",
+         ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff"];
 
     public static bool IsSupportedFile(string path) =>
         SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
@@ -38,6 +39,8 @@ public sealed class PdfSource
         path = Path.GetFullPath(path);
         if (officeType == null && OfficeConverter.IsWorkbook(path))
             throw new InvalidOperationException(Labels.Current.ExcelRequired);
+        if (officeType == null && OfficeConverter.IsPresentation(path))
+            throw new InvalidOperationException(Labels.Current.PowerPointRequired);
 
         using var export = officeType == null ? null : await OfficeConverter.ExportAsync(path, officeType);
         if (export != null || Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))

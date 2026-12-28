@@ -2,17 +2,19 @@
 
 **English** · [Русский](docs/README.ru.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Español](docs/README.es.md) · [Italiano](docs/README.it.md) · [Português](docs/README.pt.md) · [Українська](docs/README.uk.md) · [简体中文](docs/README.zh.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md)
 
-PDFCombiner is a **free Windows app** that combines PDFs, text documents, spreadsheets and images into a single PDF. Pick the pages you need, arrange them in order, and save the result.
+PDFCombiner is a **free Windows app** that combines PDFs, text documents, spreadsheets, presentations and images into a single PDF. Pick the pages you need, arrange them in order, and save the result.
 
 **Your files stay on your computer.** PDFCombiner converts and merges files locally without uploading them to a server. The app sets **no file size limit**. Large documents may require more memory and free disk space.
 
 ![PDFCombiner — Selecting pages from three PDFs](docs/screenshots/en.png)
 
-**Supported formats** · PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG (JPG, JFIF), PNG, BMP, GIF (first frame only), multipage TIFF.
+**Supported formats** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (first frame only), multipage TIFF.
 
 When Microsoft Word is installed, PDFCombiner uses it to export DOC, DOCX and RTF directly to PDF, preserving the layout. Without Word, DOCX and RTF use simplified formatting and page breaks may change. DOC requires Word.
 
 XLS and XLSX require Microsoft Excel. Excel exports the workbook using each sheet's saved print area and page layout.
+
+PPT and PPTX require Microsoft PowerPoint. PowerPoint preserves the slide size and layout when saving to PDF.
 
 ## Create a PDF
 

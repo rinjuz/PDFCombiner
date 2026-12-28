@@ -8,11 +8,13 @@ PDFCombiner は、複数の PDF や画像を 1 つの PDF にまとめる **Wind
 
 ![PDFCombiner — 3 つの PDF からページを選択](screenshots/ja.png)
 
-**対応形式** · PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG (JPG, JFIF), PNG, BMP, GIF (最初のフレームのみ), 複数ページの TIFF.
+**対応形式** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (最初のフレームのみ), 複数ページの TIFF.
 
 Microsoft Word がインストールされている場合は、Word でレイアウトを維持したまま DOC、DOCX、RTF を直接 PDF に変換します。Word がない場合、DOCX と RTF の書式は簡略化されます。DOC には Word が必要です。
 
 XLS と XLSX には Microsoft Excel が必要です。各シートの印刷範囲とページ設定を維持して出力します。
+
+PPT と PPTX には Microsoft PowerPoint が必要です。スライドのサイズとレイアウトを維持したまま PDF に変換します。
 
 ## PDF の作成手順
 

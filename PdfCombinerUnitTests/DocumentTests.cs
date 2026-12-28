@@ -28,7 +28,53 @@ public class DocumentTests
     [TestCase("a.RTF")]
     [TestCase("a.XLS")]
     [TestCase("a.XlsX")]
+    [TestCase("a.PPT")]
+    [TestCase("a.PptX")]
     public void AcceptsDocuments(string path) => Assert.That(PdfSource.IsSupportedFile(path));
+
+    [TestCase("a.ppt")]
+    [TestCase("a.PPTX")]
+    public void MissingPowerPointExplainsWhyPresentationCannotBeConverted(string path)
+    {
+        var error = Assert.ThrowsAsync<InvalidOperationException>(() => PdfSource.OpenAsync(path, null));
+        Assert.That(error.Message, Does.Contain("Microsoft PowerPoint"));
+    }
+
+    [TestCase("ppt", 1)]
+    [TestCase("pptx", 24)]
+    [Explicit("Requires desktop Microsoft PowerPoint"), Apartment(System.Threading.ApartmentState.STA)]
+    public async Task ImportsPowerPointLayout(string extension, int format)
+    {
+        string path = Path.Combine(directory, "layout." + extension);
+        dynamic app = Activator.CreateInstance(Type.GetTypeFromProgID("PowerPoint.Application", true));
+        dynamic deck = app.Presentations.Add(0);
+        try
+        {
+            deck.PageSetup.SlideWidth = 800f;
+            deck.PageSetup.SlideHeight = 450f;
+            deck.Slides.Add(1, 12); // ppLayoutBlank
+            dynamic slide = deck.Slides.Add(2, 12);
+            slide.Shapes.AddTextbox(1, 50f, 50f, 400f, 80f).TextFrame.TextRange.Text = "Второй слайд";
+            deck.SaveAs(path, format);
+        }
+        finally { deck.Close(); }
+
+        byte[] original = File.ReadAllBytes(path);
+        int count = app.Presentations.Count;
+        int security = app.AutomationSecurity;
+        var source = await PdfSource.OpenAsync(path);
+        Assert.That(source.PageCount, Is.EqualTo(2));
+        source.Selection = "2";
+        await PdfSource.CombineAsync([source], destination);
+        using var pdf = PdfReader.Open(destination, PdfDocumentOpenMode.Import);
+        Assert.That(pdf.PageCount, Is.EqualTo(1));
+        Assert.That(pdf.Pages[0].Width.Point, Is.EqualTo(800).Within(0.1));
+        Assert.That(pdf.Pages[0].Height.Point, Is.EqualTo(450).Within(0.1));
+        Assert.That(pdf.Pages[0].Resources.Elements.ContainsKey("/Font"), Is.True);
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
+        Assert.That((int)app.Presentations.Count, Is.EqualTo(count));
+        Assert.That((int)app.AutomationSecurity, Is.EqualTo(security));
+    }
 
     [TestCase("a.xls")]
     [TestCase("a.XLSX")]

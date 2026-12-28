@@ -53,6 +53,7 @@ public sealed class Labels
     public string Empty => Get(nameof(Empty));
     public string WordRequired => Get(nameof(WordRequired));
     public string ExcelRequired => Get(nameof(ExcelRequired));
+    public string PowerPointRequired => Get(nameof(PowerPointRequired));
     public string InvalidDocument => Get(nameof(InvalidDocument));
     public string Invalid => Get(nameof(Invalid));
     public string Duplicate => Get(nameof(Duplicate));

@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Все</value></data>
   <data name="Remove" xml:space="preserve"><value>Убрать из списка</value></data>
   <data name="Drop" xml:space="preserve"><value>Перетащите сюда документы или изображения</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Открыть</value></data>
   <data name="Save" xml:space="preserve"><value>Создать PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Чтение файла «{0}»…</value></data>
@@ -46,4 +46,5 @@
   <data name="WordRequired" xml:space="preserve"><value>Невозможно преобразовать файл DOC. Для преобразования необходимо установить Microsoft Word.</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>Неверный формат документа.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Невозможно преобразовать файл. Убедитесь, что Microsoft Excel установлен и доступен.</value></data>
+  <data name="PowerPointRequired" xml:space="preserve"><value>Невозможно преобразовать файл. Убедитесь, что Microsoft PowerPoint установлен и доступен.</value></data>
 </root>

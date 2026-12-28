@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Todas</value></data>
   <data name="Remove" xml:space="preserve"><value>Remover da lista</value></data>
   <data name="Drop" xml:space="preserve"><value>Solte documentos ou imagens aqui</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG, PNG, BMP, GIF e TIFF de várias páginas</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF e TIFF de várias páginas</value></data>
   <data name="Open" xml:space="preserve"><value>Abrir</value></data>
   <data name="Save" xml:space="preserve"><value>Criar PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Lendo “{0}”…</value></data>
@@ -46,4 +46,5 @@
   <data name="WordRequired" xml:space="preserve"><value>Não foi possível converter o arquivo DOC. Instale o Microsoft Word.</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>Documento inválido.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Não foi possível converter o arquivo. Verifique se o Microsoft Excel está instalado e disponível.</value></data>
+  <data name="PowerPointRequired" xml:space="preserve"><value>Não foi possível converter o arquivo. Verifique se o Microsoft PowerPoint está instalado e disponível.</value></data>
 </root>

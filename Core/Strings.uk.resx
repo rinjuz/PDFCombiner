@@ -24,7 +24,7 @@
   <data name="All" xml:space="preserve"><value>Усі</value></data>
   <data name="Remove" xml:space="preserve"><value>Вилучити зі списку</value></data>
   <data name="Drop" xml:space="preserve"><value>Перетягніть сюди документи або зображення</value></data>
-  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, JPEG, PNG, BMP, GIF та багатосторінкові TIFF</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG, PNG, BMP, GIF та багатосторінкові TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Відкрити</value></data>
   <data name="Save" xml:space="preserve"><value>Створити PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Читання файлу «{0}»…</value></data>
@@ -46,4 +46,5 @@
   <data name="WordRequired" xml:space="preserve"><value>Неможливо перетворити файл DOC. Установіть Microsoft Word.</value></data>
   <data name="InvalidDocument" xml:space="preserve"><value>Неправильний формат документа.</value></data>
   <data name="ExcelRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft Excel встановлено й він доступний.</value></data>
+  <data name="PowerPointRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft PowerPoint встановлено й він доступний.</value></data>
 </root>
