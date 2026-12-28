@@ -23,8 +23,8 @@
   <data name="Drag" xml:space="preserve"><value>Zum Sortieren ziehen</value></data>
   <data name="All" xml:space="preserve"><value>Alle</value></data>
   <data name="Remove" xml:space="preserve"><value>Aus Liste entfernen</value></data>
-  <data name="Drop" xml:space="preserve"><value>PDFs oder Bilder hier ablegen</value></data>
-  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF und mehrseitige TIFFs</value></data>
+  <data name="Drop" xml:space="preserve"><value>Dokumente oder Bilder hier ablegen</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG, PNG, BMP, GIF und mehrseitige TIFFs</value></data>
   <data name="Open" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Save" xml:space="preserve"><value>PDF erstellen…</value></data>
   <data name="Reading" xml:space="preserve"><value>„{0}“ wird gelesen…</value></data>
@@ -43,4 +43,6 @@
   <data name="Duplicate" xml:space="preserve"><value>Seite {0} ist doppelt angegeben.</value></data>
   <data name="Changed" xml:space="preserve"><value>Seitenzahl geändert. „{0}“ erneut hinzufügen.</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Zum Schutz der Quelldatei einen anderen Namen wählen.</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Die DOC-Datei kann nicht konvertiert werden. Installieren Sie Microsoft Word.</value></data>
+  <data name="InvalidDocument" xml:space="preserve"><value>Ungültiges Dokument.</value></data>
 </root>

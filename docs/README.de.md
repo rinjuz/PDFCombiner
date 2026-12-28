@@ -8,7 +8,9 @@ PDFCombiner ist eine **kostenlose Windows-App**, mit der Sie PDFs und Bilder zu 
 
 ![PDFCombiner — Seitenauswahl aus drei PDF-Dateien](screenshots/de.png)
 
-**Unterstützte Formate** · PDF, JPEG (JPG, JFIF), PNG, BMP, GIF (nur das erste Bild), mehrseitige TIFF-Dateien.
+**Unterstützte Formate** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (nur das erste Bild), mehrseitige TIFF-Dateien.
+
+DOCX und RTF lassen sich ohne Word öffnen. Für die Konvertierung von DOC in eine temporäre DOCX-Datei ist Microsoft Word erforderlich. Durch die vereinfachte Formatierung können Seitenumbrüche abweichen.
 
 ## PDF erstellen
 

@@ -8,7 +8,9 @@ PDFCombiner — **безкоштовна програма для Windows**, як
 
 ![PDFCombiner — Вибір сторінок із трьох PDF](screenshots/uk.png)
 
-**Підтримувані формати** · PDF, JPEG (JPG, JFIF), PNG, BMP, GIF (лише перший кадр), багатосторінковий TIFF.
+**Підтримувані формати** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (лише перший кадр), багатосторінковий TIFF.
+
+DOCX і RTF відкриваються без Word. Для перетворення DOC на тимчасовий DOCX потрібен Microsoft Word. Через спрощене форматування поділ на сторінки може змінитися.
 
 ## Як створити PDF
 

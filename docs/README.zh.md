@@ -8,7 +8,9 @@ PDFCombiner 是一款**免费的 Windows 应用**，可以将多个 PDF 和图�
 
 ![PDFCombiner — 从三个 PDF 中选择页面](screenshots/zh.png)
 
-**支持的格式** · PDF, JPEG (JPG, JFIF), PNG, BMP, GIF (仅第一帧), 多页 TIFF.
+**支持的格式** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (仅第一帧), 多页 TIFF.
+
+DOCX 和 RTF 无需 Word 即可打开。将 DOC 转换为临时 DOCX 文件需要安装 Microsoft Word。简化格式可能导致分页变化。
 
 ## 创建 PDF
 

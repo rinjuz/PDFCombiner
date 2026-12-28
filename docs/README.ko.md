@@ -8,7 +8,9 @@ PDFCombiner는 여러 PDF와 이미지를 하나의 PDF로 합치는 **무료 Wi
 
 ![PDFCombiner — PDF 세 개에서 페이지 선택](screenshots/ko.png)
 
-**지원 형식** · PDF, JPEG (JPG, JFIF), PNG, BMP, GIF (첫 프레임만 사용), 여러 페이지로 된 TIFF.
+**지원 형식** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (첫 프레임만 사용), 여러 페이지로 된 TIFF.
+
+DOCX 및 RTF 파일은 Word 없이 열 수 있습니다. DOC 파일을 임시 DOCX 파일로 변환하려면 Microsoft Word가 필요합니다. 서식이 단순화되어 페이지 구분이 달라질 수 있습니다.
 
 ## PDF 만들기
 

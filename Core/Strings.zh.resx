@@ -23,8 +23,8 @@
   <data name="Drag" xml:space="preserve"><value>拖动排序</value></data>
   <data name="All" xml:space="preserve"><value>全部</value></data>
   <data name="Remove" xml:space="preserve"><value>从列表移除</value></data>
-  <data name="Drop" xml:space="preserve"><value>将 PDF 或图片拖到此处</value></data>
-  <data name="Formats" xml:space="preserve"><value>JPEG、PNG、BMP、GIF 和多页 TIFF</value></data>
+  <data name="Drop" xml:space="preserve"><value>将文档或图片拖到此处</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG、PNG、BMP、GIF 和多页 TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>打开</value></data>
   <data name="Save" xml:space="preserve"><value>创建 PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>正在读取“{0}”…</value></data>
@@ -43,4 +43,6 @@
   <data name="Duplicate" xml:space="preserve"><value>第 {0} 页重复。</value></data>
   <data name="Changed" xml:space="preserve"><value>页数已更改。请重新添加“{0}”。</value></data>
   <data name="Overwrite" xml:space="preserve"><value>请选择其他名称以保留源文件。</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>无法转换 DOC 文件。请安装 Microsoft Word。</value></data>
+  <data name="InvalidDocument" xml:space="preserve"><value>文档格式无效。</value></data>
 </root>

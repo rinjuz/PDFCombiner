@@ -23,8 +23,8 @@
   <data name="Drag" xml:space="preserve"><value>Перетащить</value></data>
   <data name="All" xml:space="preserve"><value>Все</value></data>
   <data name="Remove" xml:space="preserve"><value>Убрать из списка</value></data>
-  <data name="Drop" xml:space="preserve"><value>Перетащите сюда PDF или изображения</value></data>
-  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
+  <data name="Drop" xml:space="preserve"><value>Перетащите сюда документы или изображения</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG, PNG, BMP, GIF и многостраничные TIFF</value></data>
   <data name="Open" xml:space="preserve"><value>Открыть</value></data>
   <data name="Save" xml:space="preserve"><value>Создать PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Чтение файла «{0}»…</value></data>
@@ -43,4 +43,6 @@
   <data name="Duplicate" xml:space="preserve"><value>Страница {0} указана дважды.</value></data>
   <data name="Changed" xml:space="preserve"><value>Количество страниц изменилось. Добавьте «{0}» заново.</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Выберите другое имя, чтобы сохранить исходный файл.</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Невозможно преобразовать файл DOC. Для преобразования необходимо установить Microsoft Word.</value></data>
+  <data name="InvalidDocument" xml:space="preserve"><value>Неверный формат документа.</value></data>
 </root>

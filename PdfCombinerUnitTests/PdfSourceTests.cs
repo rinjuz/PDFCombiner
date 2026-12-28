@@ -126,6 +126,32 @@ public class PdfSourceTests
         return await PdfSource.OpenAsync(path);
     }
 
+    [Test]
+    public async Task CombinesEmbeddedPngsWithPdf()
+    {
+        var image = await CreateImage("image.png", BitmapEncoder.PngEncoderId, 128);
+        byte[] png = File.ReadAllBytes(image.FilePath);
+        string rtf = Path.Combine(directory, "image.rtf");
+        File.WriteAllText(rtf, @"{\rtf1\paperw12000{\pict\pngblip " + Convert.ToHexString(png) + "}}");
+        string docx = Path.Combine(directory, "image.docx");
+        using (var zip = System.IO.Compression.ZipFile.Open(docx, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            using (var writer = new StreamWriter(zip.CreateEntry("word/document.xml").Open()))
+                writer.Write("""
+                    <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                      <w:body><w:p><w:r><w:drawing><blip embed="img"/></w:drawing></w:r></w:p></w:body>
+                    </w:document>
+                    """);
+            using (var writer = new StreamWriter(zip.CreateEntry("word/_rels/document.xml.rels").Open()))
+                writer.Write("""<Relationships><Relationship Id="img" Target="media/image.png"/></Relationships>""");
+            using var stream = zip.CreateEntry("word/media/image.png").Open();
+            stream.Write(png);
+        }
+        first.Selection = "1";
+        await PdfSource.CombineAsync([await PdfSource.OpenAsync(docx), first, await PdfSource.OpenAsync(rtf)], destination);
+        CheckWidths(595, 100, 600);
+    }
+
     [TestCase("PNG")]
     [TestCase("jpg")]
     [TestCase("bmp")]

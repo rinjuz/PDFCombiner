@@ -51,6 +51,8 @@ public sealed class Labels
     public string Saved => Get(nameof(Saved));
     public string Summary => Get(nameof(Summary));
     public string Empty => Get(nameof(Empty));
+    public string WordRequired => Get(nameof(WordRequired));
+    public string InvalidDocument => Get(nameof(InvalidDocument));
     public string Invalid => Get(nameof(Invalid));
     public string Duplicate => Get(nameof(Duplicate));
     public string Changed => Get(nameof(Changed));

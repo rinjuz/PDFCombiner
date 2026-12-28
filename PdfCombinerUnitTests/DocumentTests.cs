@@ -1,0 +1,115 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using PDFCombiner.Core;
+using PdfSharp.Pdf.IO;
+
+namespace PdfCombinerUnitTests;
+
+public class DocumentTests
+{
+    private string directory;
+    private string destination;
+
+    [SetUp]
+    public void SetUp()
+    {
+        directory = Directory.CreateTempSubdirectory().FullName;
+        destination = Path.Combine(directory, "result.pdf");
+    }
+
+    [TearDown]
+    public void CleanUp() => Directory.Delete(directory, recursive: true);
+
+    [TestCase("a.DOC")]
+    [TestCase("a.docX")]
+    [TestCase("a.RTF")]
+    public void AcceptsDocuments(string path) => Assert.That(PdfSource.IsSupportedFile(path));
+
+    [Test]
+    public void MissingWordExplainsWhyDocCannotBeConverted()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => WordConverter.Convert("a.doc", "a.docx", null));
+        Assert.That(error.Message, Does.Contain("DOC").And.Contain("Microsoft Word"));
+    }
+
+    [Test, Explicit("Requires desktop Microsoft Word"), Apartment(System.Threading.ApartmentState.STA)]
+    public async Task ImportsBinaryDocThroughWord()
+    {
+        string path = Path.Combine(directory, "legacy.doc");
+        dynamic word = Activator.CreateInstance(Type.GetTypeFromProgID("Word.Application", true));
+        try
+        {
+            word.DisplayAlerts = 0;
+            dynamic document = word.Documents.Add();
+            document.Content.Text = "Проверка DOC";
+            document.SaveAs(path, 0, AddToRecentFiles: false);
+            document.Close(0);
+        }
+        finally { word.Quit(0); }
+        byte[] original = File.ReadAllBytes(path);
+        var source = await PdfSource.OpenAsync(path);
+        await PdfSource.CombineAsync([source], destination);
+        using var pdf = PdfReader.Open(destination, PdfDocumentOpenMode.Import);
+        Assert.That(pdf.PageCount, Is.EqualTo(1));
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
+    }
+
+    [Test]
+    public async Task CombinesSelectedDocumentPagesAndPreservesCyrillic()
+    {
+        string docx = Path.Combine(directory, "test.DOCX");
+        using (var zip = ZipFile.Open(docx, ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(zip.CreateEntry("word/document.xml").Open()))
+            writer.Write("""
+                <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                  <w:body>
+                    <w:p><w:r><w:t>First</w:t><w:br w:type="page"/><w:t>Лес</w:t></w:r></w:p>
+                    <w:sectPr><w:pgSz w:w="10000" w:h="15000"/></w:sectPr>
+                  </w:body>
+                </w:document>
+                """);
+        string rtf = Path.Combine(directory, "test.rtf");
+        File.WriteAllText(rtf, @"{\rtf1\ansi\ansicpg1251{\fonttbl{\f0 Arial;}}\'cb\'e5\u1089?\page Second}");
+        var word = await PdfSource.OpenAsync(docx);
+        var rich = await PdfSource.OpenAsync(rtf);
+        Assert.That(word.PageCount, Is.EqualTo(2));
+        Assert.That(rich.PageCount, Is.EqualTo(2));
+        word.Selection = "2";
+        rich.Selection = "2,1";
+        await PdfSource.CombineAsync([word, rich], destination);
+        using var pdf = PdfReader.Open(destination, PdfDocumentOpenMode.Modify);
+        Assert.That(pdf.PageCount, Is.EqualTo(3));
+        Assert.That(pdf.Pages[0].Width.Point, Is.EqualTo(500));
+        Assert.That(pdf.Pages[1].Width.Point, Is.EqualTo(595));
+        string Content(int page) => System.Text.Encoding.ASCII.GetString(pdf.Pages[page].Contents.CreateSingleContent().Stream.Value);
+        string Glyphs(int page) => System.Text.RegularExpressions.Regex.Match(Content(page), @"<[0-9A-Fa-f]+>").Value;
+        Assert.That(Glyphs(0), Is.Not.Empty);
+        Assert.That(Glyphs(2), Is.EqualTo(Glyphs(0)));
+        Assert.That(Glyphs(1), Is.Not.EqualTo(Glyphs(0)));
+    }
+
+    [Test]
+    public async Task RechecksPaginationBeforeSaving()
+    {
+        string path = Path.Combine(directory, "long.rtf");
+        File.WriteAllText(path, @"{\rtf1 " + new string('x', 10000) + "}");
+        var source = await PdfSource.OpenAsync(path);
+        Assert.That(source.PageCount, Is.GreaterThan(1));
+        File.WriteAllText(path, @"{\rtf1 short}");
+        Assert.ThrowsAsync<InvalidDataException>(() => PdfSource.CombineAsync([source], destination));
+        Assert.That(File.Exists(destination), Is.False);
+    }
+
+    [TestCase("broken.docx", "bad")]
+    [TestCase("broken.rtf", @"{\rtf1 missing brace")]
+    [TestCase("broken.rtf", "plain")]
+    public void RejectsMalformedDocuments(string name, string content)
+    {
+        string path = Path.Combine(directory, name);
+        File.WriteAllText(path, content);
+        Assert.ThrowsAsync<InvalidDataException>(() => PdfSource.OpenAsync(path));
+    }
+}

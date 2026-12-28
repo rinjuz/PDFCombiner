@@ -23,8 +23,8 @@
   <data name="Drag" xml:space="preserve"><value>Glisser pour déplacer</value></data>
   <data name="All" xml:space="preserve"><value>Toutes</value></data>
   <data name="Remove" xml:space="preserve"><value>Retirer de la liste</value></data>
-  <data name="Drop" xml:space="preserve"><value>Déposez des PDF ou des images ici</value></data>
-  <data name="Formats" xml:space="preserve"><value>JPEG, PNG, BMP, GIF et TIFF multipages</value></data>
+  <data name="Drop" xml:space="preserve"><value>Déposez des documents ou des images ici</value></data>
+  <data name="Formats" xml:space="preserve"><value>PDF, DOCX, DOC, RTF, JPEG, PNG, BMP, GIF et TIFF multipages</value></data>
   <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
   <data name="Save" xml:space="preserve"><value>Créer le PDF…</value></data>
   <data name="Reading" xml:space="preserve"><value>Lecture de « {0} »…</value></data>
@@ -43,4 +43,6 @@
   <data name="Duplicate" xml:space="preserve"><value>La page {0} est indiquée deux fois.</value></data>
   <data name="Changed" xml:space="preserve"><value>Le nombre de pages a changé. Rajoutez « {0} ».</value></data>
   <data name="Overwrite" xml:space="preserve"><value>Choisissez un autre nom pour conserver le fichier source.</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Impossible de convertir le fichier DOC. Installez Microsoft Word.</value></data>
+  <data name="InvalidDocument" xml:space="preserve"><value>Document non valide.</value></data>
 </root>

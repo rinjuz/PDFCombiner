@@ -10,7 +10,7 @@ namespace PDFCombiner.Core;
 public sealed class PdfSource
 {
     public static IReadOnlyList<string> SupportedExtensions { get; } =
-        [".pdf", ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff"];
+        [".pdf", ".docx", ".doc", ".rtf", ".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".gif", ".tif", ".tiff"];
 
     public static bool IsSupportedFile(string path) =>
         SupportedExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
@@ -35,6 +35,9 @@ public sealed class PdfSource
             using var document = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             return new PdfSource(path, document.PageCount);
         }
+
+        if (DocumentSource.Supports(path))
+            return new PdfSource(path, (await DocumentSource.ReadAsync(path)).PageCount);
 
         using var stream = File.OpenRead(path);
         using var image = await ImageSourceFile.OpenAsync(stream);
@@ -82,6 +85,15 @@ public sealed class PdfSource
         using var output = new PdfDocument();
         foreach (var source in sources)
         {
+            if (DocumentSource.Supports(source.FilePath))
+            {
+                var document = await DocumentSource.ReadAsync(source.FilePath);
+                source.CheckPageCount(document.PageCount);
+                foreach (int page in source.SelectedPages())
+                    document.AppendPage(output, page);
+                continue;
+            }
+
             if (!source.IsPdf)
             {
                 using var stream = File.OpenRead(source.FilePath);
