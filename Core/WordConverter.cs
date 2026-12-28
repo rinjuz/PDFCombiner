@@ -2,17 +2,23 @@ using System.Runtime.InteropServices;
 
 namespace PDFCombiner.Core;
 
-internal static class WordConverter
+internal sealed class WordConverter : IDisposable
 {
-    public static async Task ReadDocAsync(string path, DocumentSource target)
+    public string PdfPath { get; } = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.pdf");
+
+    private WordConverter() { }
+
+    public void Dispose() => File.Delete(PdfPath);
+
+    public static async Task<WordConverter> ExportAsync(string path, Type wordType)
     {
-        string temporary = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.docx");
+        var export = new WordConverter();
         var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
             try
             {
-                Convert(path, temporary, Type.GetTypeFromProgID("Word.Application"));
+                Convert(path, export.PdfPath, wordType);
                 completion.SetResult();
             }
             catch (Exception ex) { completion.SetException(ex); }
@@ -22,33 +28,29 @@ internal static class WordConverter
         try
         {
             await completion.Task;
-            DocxReader.Read(temporary, target);
+            return export;
         }
-        finally { File.Delete(temporary); }
+        catch
+        {
+            export.Dispose();
+            throw;
+        }
     }
 
-    internal static void Convert(string source, string destination, Type? wordType)
+    private static void Convert(string source, string destination, Type wordType)
     {
-        const int wdFormatXMLDocument = 12, wdDoNotSaveChanges = 0, msoAutomationSecurityForceDisable = 3;
+        const int wdExportFormatPDF = 17, wdDoNotSaveChanges = 0, msoAutomationSecurityForceDisable = 3;
         dynamic? word = null, documents = null, document = null;
         try
         {
-            try
-            {
-                if (wordType == null) throw new InvalidOperationException(Labels.Current.WordRequired);
-                word = Activator.CreateInstance(wordType)!;
-                word.DisplayAlerts = 0;
-                word.AutomationSecurity = msoAutomationSecurityForceDisable;
-                documents = word.Documents;
-            }
-            catch (COMException ex)
-            {
-                throw new InvalidOperationException(Labels.Current.WordRequired, ex);
-            }
+            word = Activator.CreateInstance(wordType)!;
+            word.DisplayAlerts = 0;
+            word.AutomationSecurity = msoAutomationSecurityForceDisable;
+            documents = word.Documents;
 
             document = documents.Open(source, ConfirmConversions: false, ReadOnly: true,
                 AddToRecentFiles: false, PasswordDocument: "", Visible: false, NoEncodingDialog: true);
-            document.SaveAs(destination, wdFormatXMLDocument, AddToRecentFiles: false);
+            document.ExportAsFixedFormat(destination, wdExportFormatPDF, OpenAfterExport: false);
         }
         finally
         {

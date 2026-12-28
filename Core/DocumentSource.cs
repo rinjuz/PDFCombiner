@@ -22,14 +22,13 @@ internal sealed class DocumentSource
 
     public static bool Supports(string path) => Path.GetExtension(path).ToLowerInvariant() is ".docx" or ".doc" or ".rtf";
 
-    public static async Task<DocumentSource> ReadAsync(string path)
+    public static DocumentSource Read(string path)
     {
         var result = new DocumentSource();
         switch (Path.GetExtension(path).ToLowerInvariant())
         {
             case ".doc":
-                await WordConverter.ReadDocAsync(path, result);
-                break;
+                throw new InvalidOperationException(Labels.Current.WordRequired);
             case ".docx":
                 DocxReader.Read(path, result);
                 break;

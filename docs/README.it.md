@@ -10,7 +10,7 @@ PDFCombiner è un’**app gratuita per Windows** che unisce PDF e immagini in un
 
 **Formati supportati** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (solo il primo fotogramma), TIFF multipagina.
 
-DOCX e RTF si aprono senza Word. Per convertire un DOC in un DOCX temporaneo serve Microsoft Word. La formattazione semplificata può modificare la paginazione.
+Se Microsoft Word è installato, esporta direttamente DOC, DOCX e RTF in PDF mantenendo la struttura delle pagine. Senza Word, DOCX e RTF usano una formattazione semplificata. DOC richiede Word.
 
 ## Creare un PDF
 

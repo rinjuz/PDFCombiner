@@ -148,7 +148,7 @@ public class PdfSourceTests
             stream.Write(png);
         }
         first.Selection = "1";
-        await PdfSource.CombineAsync([await PdfSource.OpenAsync(docx), first, await PdfSource.OpenAsync(rtf)], destination);
+        await PdfSource.CombineAsync([await PdfSource.OpenAsync(docx, null), first, await PdfSource.OpenAsync(rtf, null)], destination);
         CheckWidths(595, 100, 600);
     }
 

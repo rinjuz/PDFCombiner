@@ -21,23 +21,30 @@ public sealed class PdfSource
     public string Selection { get; set; } = "";
     private bool IsPdf => Path.GetExtension(FilePath).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
 
-    private PdfSource(string path, int count)
+    private readonly Type? wordType;
+
+    private PdfSource(string path, int count, Type? wordType = null)
     {
+        this.wordType = wordType;
         FilePath = path;
         PageCount = count > 0 ? count : throw new InvalidDataException(Labels.Current.Empty);
     }
 
-    public static async Task<PdfSource> OpenAsync(string path)
+    public static Task<PdfSource> OpenAsync(string path) =>
+        OpenAsync(path, DocumentSource.Supports(path) ? Type.GetTypeFromProgID("Word.Application") : null);
+
+    internal static async Task<PdfSource> OpenAsync(string path, Type? wordType)
     {
         path = Path.GetFullPath(path);
-        if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        using var export = wordType == null ? null : await WordConverter.ExportAsync(path, wordType);
+        if (export != null || Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
         {
-            using var document = PdfReader.Open(path, PdfDocumentOpenMode.Import);
-            return new PdfSource(path, document.PageCount);
+            using var document = PdfReader.Open(export?.PdfPath ?? path, PdfDocumentOpenMode.Import);
+            return new PdfSource(path, document.PageCount, wordType);
         }
 
         if (DocumentSource.Supports(path))
-            return new PdfSource(path, (await DocumentSource.ReadAsync(path)).PageCount);
+            return new PdfSource(path, DocumentSource.Read(path).PageCount);
 
         using var stream = File.OpenRead(path);
         using var image = await ImageSourceFile.OpenAsync(stream);
@@ -85,16 +92,17 @@ public sealed class PdfSource
         using var output = new PdfDocument();
         foreach (var source in sources)
         {
-            if (DocumentSource.Supports(source.FilePath))
+            // Use the same renderer that determined the page numbers during import.
+            if (source.wordType == null && DocumentSource.Supports(source.FilePath))
             {
-                var document = await DocumentSource.ReadAsync(source.FilePath);
+                var document = DocumentSource.Read(source.FilePath);
                 source.CheckPageCount(document.PageCount);
                 foreach (int page in source.SelectedPages())
                     document.AppendPage(output, page);
                 continue;
             }
 
-            if (!source.IsPdf)
+            if (source.wordType == null && !source.IsPdf)
             {
                 using var stream = File.OpenRead(source.FilePath);
                 using var image = await ImageSourceFile.OpenAsync(stream);
@@ -104,7 +112,9 @@ public sealed class PdfSource
                 continue;
             }
 
-            using var input = PdfReader.Open(source.FilePath, PdfDocumentOpenMode.Import);
+            using var export = source.wordType == null ? null :
+                await WordConverter.ExportAsync(source.FilePath, source.wordType);
+            using var input = PdfReader.Open(export?.PdfPath ?? source.FilePath, PdfDocumentOpenMode.Import);
             source.CheckPageCount(input.PageCount);
             output.Version = Math.Max(output.Version, input.Version);
             foreach (int page in source.SelectedPages())

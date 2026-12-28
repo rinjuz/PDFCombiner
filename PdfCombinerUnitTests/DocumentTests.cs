@@ -31,29 +31,38 @@ public class DocumentTests
     [Test]
     public void MissingWordExplainsWhyDocCannotBeConverted()
     {
-        var error = Assert.Throws<InvalidOperationException>(() => WordConverter.Convert("a.doc", "a.docx", null));
+        var error = Assert.ThrowsAsync<InvalidOperationException>(() => PdfSource.OpenAsync("a.doc", null));
         Assert.That(error.Message, Does.Contain("DOC").And.Contain("Microsoft Word"));
     }
 
-    [Test, Explicit("Requires desktop Microsoft Word"), Apartment(System.Threading.ApartmentState.STA)]
-    public async Task ImportsBinaryDocThroughWord()
+    [TestCase("doc", 0)]
+    [TestCase("docx", 12)]
+    [TestCase("rtf", 6)]
+    [Explicit("Requires desktop Microsoft Word"), Apartment(System.Threading.ApartmentState.STA)]
+    public async Task ImportsWordLayout(string extension, int format)
     {
-        string path = Path.Combine(directory, "legacy.doc");
+        string path = Path.Combine(directory, "layout." + extension);
         dynamic word = Activator.CreateInstance(Type.GetTypeFromProgID("Word.Application", true));
         try
         {
             word.DisplayAlerts = 0;
             dynamic document = word.Documents.Add();
-            document.Content.Text = "Проверка DOC";
-            document.SaveAs(path, 0, AddToRecentFiles: false);
+            document.PageSetup.Orientation = 1; // wdOrientLandscape
+            document.Sections[1].Headers[1].Range.Text = "Заголовок";
+            document.Content.Text = "Первая\fВторая";
+            document.SaveAs(path, format, AddToRecentFiles: false);
             document.Close(0);
         }
         finally { word.Quit(0); }
         byte[] original = File.ReadAllBytes(path);
         var source = await PdfSource.OpenAsync(path);
+        Assert.That(source.PageCount, Is.EqualTo(2));
+        source.Selection = "2";
         await PdfSource.CombineAsync([source], destination);
         using var pdf = PdfReader.Open(destination, PdfDocumentOpenMode.Import);
         Assert.That(pdf.PageCount, Is.EqualTo(1));
+        Assert.That(pdf.Pages[0].Width.Point, Is.GreaterThan(pdf.Pages[0].Height.Point));
+        Assert.That(pdf.Pages[0].Contents.Elements.Count, Is.Positive);
         Assert.That(File.ReadAllBytes(path), Is.EqualTo(original));
     }
 
@@ -73,8 +82,8 @@ public class DocumentTests
                 """);
         string rtf = Path.Combine(directory, "test.rtf");
         File.WriteAllText(rtf, @"{\rtf1\ansi\ansicpg1251{\fonttbl{\f0 Arial;}}\'cb\'e5\u1089?\page Second}");
-        var word = await PdfSource.OpenAsync(docx);
-        var rich = await PdfSource.OpenAsync(rtf);
+        var word = await PdfSource.OpenAsync(docx, null);
+        var rich = await PdfSource.OpenAsync(rtf, null);
         Assert.That(word.PageCount, Is.EqualTo(2));
         Assert.That(rich.PageCount, Is.EqualTo(2));
         word.Selection = "2";
@@ -96,7 +105,7 @@ public class DocumentTests
     {
         string path = Path.Combine(directory, "long.rtf");
         File.WriteAllText(path, @"{\rtf1 " + new string('x', 10000) + "}");
-        var source = await PdfSource.OpenAsync(path);
+        var source = await PdfSource.OpenAsync(path, null);
         Assert.That(source.PageCount, Is.GreaterThan(1));
         File.WriteAllText(path, @"{\rtf1 short}");
         Assert.ThrowsAsync<InvalidDataException>(() => PdfSource.CombineAsync([source], destination));
@@ -110,6 +119,6 @@ public class DocumentTests
     {
         string path = Path.Combine(directory, name);
         File.WriteAllText(path, content);
-        Assert.ThrowsAsync<InvalidDataException>(() => PdfSource.OpenAsync(path));
+        Assert.ThrowsAsync<InvalidDataException>(() => PdfSource.OpenAsync(path, null));
     }
 }

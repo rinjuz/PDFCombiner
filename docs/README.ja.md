@@ -10,7 +10,7 @@ PDFCombiner は、複数の PDF や画像を 1 つの PDF にまとめる **Wind
 
 **対応形式** · PDF, DOCX, DOC, RTF, JPEG (JPG, JFIF), PNG, BMP, GIF (最初のフレームのみ), 複数ページの TIFF.
 
-DOCX と RTF は Word なしで開けます。DOC を一時的な DOCX に変換するには Microsoft Word が必要です。書式が簡略化されるため、改ページ位置が変わる場合があります。
+Microsoft Word がインストールされている場合は、Word でレイアウトを維持したまま DOC、DOCX、RTF を直接 PDF に変換します。Word がない場合、DOCX と RTF の書式は簡略化されます。DOC には Word が必要です。
 
 ## PDF の作成手順
 
