@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -19,7 +19,7 @@
   <Properties>
     <DisplayName>PDFCombiner</DisplayName>
     <PublisherDisplayName>AgentAI</PublisherDisplayName>
-    <Logo>Assets\StoreLogo.png</Logo>
+    <Logo>Assets\Combiner\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
       <uap10:Content Enforcement="on"/>
     </uap10:PackageIntegrity>
@@ -42,10 +42,10 @@
         DisplayName="PDFCombiner"
         Description="PDFCombiner"
         BackgroundColor="transparent"
-        Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        Square150x150Logo="Assets\Combiner\Square150x150Logo.png"
+        Square44x44Logo="Assets\Combiner\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Combiner\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\Combiner\SplashScreen.png" />
       </uap:VisualElements>
     </Application>
   </Applications>

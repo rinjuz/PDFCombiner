@@ -63,9 +63,11 @@
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Grid>
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
             <TextBlock Text="{x:Bind ViewModel.Status, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
-            <Button Grid.Column="1" Content="Создать PDF…" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+            <Button Grid.Column="1" Content="Открыть" Click="OpenSavedPdf" Padding="20,8"
+                    Visibility="{x:Bind ViewModel.CanOpen, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.SavedPath, Mode=OneWay}"/>
+            <Button Grid.Column="2" Content="Создать PDF…" Click="Save" IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
                     Style="{ThemeResource AccentButtonStyle}" Padding="24,8"/>
         </Grid>
     </Grid>

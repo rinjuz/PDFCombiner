@@ -10,6 +10,16 @@ public sealed partial class MainPageViewModel : ObservableObject
 
     [ObservableProperty] public partial string Status { get; set; } = "";
     [ObservableProperty] public partial bool CanSave { get; private set; }
+    public bool CanOpen => SavedPath != null;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanOpen))]
+    public partial string? SavedPath { get; private set; }
+
+    public void MarkSaved(string path)
+    {
+        SavedPath = path;
+        Status = $"Сохранено в «{path}»";
+    }
+
     public bool IsEmpty => !HasFiles;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsEmpty))] public partial bool HasFiles { get; private set; }
 
@@ -23,6 +33,7 @@ public sealed partial class MainPageViewModel : ObservableObject
 
     public void Refresh()
     {
+        SavedPath = null;
         HasFiles = Files.Count > 0;
         var invalid = Files.FirstOrDefault(row => row.Error != null);
         CanSave = HasFiles && invalid == null;

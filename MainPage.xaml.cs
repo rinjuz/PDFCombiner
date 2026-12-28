@@ -120,7 +120,7 @@ public sealed partial class MainPage : Page
             ViewModel.Status = "Создание PDF…";
             var sources = ViewModel.Files.Select(row => row.Source).ToArray();
             await Task.Run(() => PdfSource.CombineAsync(sources, path));
-            ViewModel.Status = $"Сохранено в «{path}»";
+            ViewModel.MarkSaved(path);
         }
         catch (Exception ex)
         {
@@ -130,6 +130,21 @@ public sealed partial class MainPage : Page
         finally
         {
             IsEnabled = true;
+        }
+    }
+
+    private async void OpenSavedPdf(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.SavedPath is not string path) return;
+        try
+        {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            if (!await Windows.System.Launcher.LaunchFileAsync(file))
+                await ShowError("Не удалось открыть PDF", "Выберите приложение для просмотра PDF в настройках Windows.");
+        }
+        catch (Exception ex)
+        {
+            await ShowError("Не удалось открыть PDF", ex.Message);
         }
     }
 

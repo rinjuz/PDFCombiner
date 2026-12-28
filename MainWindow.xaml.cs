@@ -25,7 +25,7 @@ namespace PDFCombiner
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
+            AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Combiner", "AppIcon.ico"));
 
             // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
