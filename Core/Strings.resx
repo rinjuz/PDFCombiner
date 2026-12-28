@@ -48,6 +48,7 @@
   <data name="ExcelRequired" xml:space="preserve"><value>Cannot convert the workbook. Make sure Microsoft Excel is installed and available.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>Cannot convert the presentation. Make sure Microsoft PowerPoint is installed and available.</value></data>
   <data name="Converting" xml:space="preserve"><value>Converting “{0}” to PDF…</value></data>
+  <data name="NotLoaded" xml:space="preserve"><value>Not loaded</value></data>
   <data name="Queued" xml:space="preserve"><value>Queued</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Reading…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Converting to PDF…</value></data>

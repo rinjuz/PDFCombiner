@@ -123,7 +123,7 @@ public sealed partial class MainPage : Page
             if (file == null) return;
             string path = file.Path;
             ViewModel.Status = Labels.Current.Creating;
-            var sources = ViewModel.Files.Select(row => row.Source!).ToArray();
+            var sources = ViewModel.ReadySources.ToArray();
             await Task.Run(() => PdfSource.CombineAsync(sources, path));
             ViewModel.MarkSaved(path);
         }

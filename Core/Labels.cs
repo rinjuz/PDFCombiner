@@ -41,6 +41,7 @@ public sealed class Labels
     public string Save => Get(nameof(Save));
     public string Reading => Get(nameof(Reading));
     public string Converting => Get(nameof(Converting));
+    public string NotLoaded => Get(nameof(NotLoaded));
     public string Queued => Get(nameof(Queued));
     public string ReadingStage => Get(nameof(ReadingStage));
     public string ConvertingStage => Get(nameof(ConvertingStage));

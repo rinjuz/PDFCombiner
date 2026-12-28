@@ -35,7 +35,8 @@ public sealed class PdfSource
 
     public static bool WordAvailable => Type.GetTypeFromProgID("Word.Application") != null;
 
-    public bool NeedsReload(ConversionOptions options) => plan != ConversionPlan.For(FilePath, options);
+    public static bool LoadMethodChanged(string path, ConversionOptions previous, ConversionOptions next) =>
+        ConversionPlan.For(path, previous) != ConversionPlan.For(path, next);
 
     public static Task<PdfSource> OpenAsync(string path, bool useWordForRtf = true, IProgress<ImportStage>? progress = null) =>
         OpenAsync(path, useWordForRtf ? ConversionOptions.Default : ConversionOptions.RtfNet, progress);

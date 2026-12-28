@@ -55,14 +55,10 @@ public sealed partial class MainPageViewModel : ObservableObject
     public Task<List<string>> ImportAsync(IEnumerable<string> paths, ConversionOptions options) =>
         LoadAsync(paths.Select(path => new SourceRow(path, Refresh)).ToArray(), options, true);
 
-    public Task<List<string>> ReloadAsync(ConversionOptions options) =>
-        LoadAsync(Files.Where(row => row.Source?.NeedsReload(options) == true).ToArray(), options, false);
+    public IEnumerable<PdfSource> ReadySources => Files.Where(row => row.IsReady).Select(row => row.Source!);
 
-    private void Discard(SourceRow row)
-    {
-        if (row.Source is { } original) row.Complete(original);
-        else Files.Remove(row);
-    }
+    public Task<List<string>> ReloadAsync(ConversionOptions options) =>
+        LoadAsync(Files.Where(row => row.ShouldRetry(options)).ToArray(), options, false);
 
     private async Task<List<string>> LoadAsync(SourceRow[] rows, ConversionOptions options, bool append)
     {
@@ -77,7 +73,7 @@ public sealed partial class MainPageViewModel : ObservableObject
         {
             foreach (var row in rows)
             {
-                row.Queue();
+                row.Queue(options);
                 if (append) Files.Add(row);
             }
 
@@ -87,7 +83,7 @@ public sealed partial class MainPageViewModel : ObservableObject
                 var row = rows[i];
                 if (stop)
                 {
-                    Discard(row);
+                    row.MarkUnloaded();
                     continue;
                 }
                 using var cancellation = new CancellationTokenSource();
@@ -116,7 +112,8 @@ public sealed partial class MainPageViewModel : ObservableObject
                 }
                 catch (Exception ex)
                 {
-                    Discard(row);
+                    if (token.IsCancellationRequested || !append) row.MarkUnloaded();
+                    else Files.Remove(row);
                     if (!token.IsCancellationRequested) errors.Add($"{row.Name} — {ex.Message}");
                 }
                 active = false;
@@ -147,10 +144,11 @@ public sealed partial class MainPageViewModel : ObservableObject
         HasFiles = Files.Count > 0;
         if (IsImporting) return;
         var invalid = Files.FirstOrDefault(row => row.Error != null);
-        CanSave = HasFiles && invalid == null && Files.All(row => row.IsReady);
+        int ready = Files.Count(row => row.IsReady);
+        CanSave = ready > 0 && invalid == null;
         Status = invalid != null
             ? $"«{invalid.Name}» — {invalid.Error}"
-            : string.Format(Labels.Current.Summary, Files.Count, Files.Sum(row => row.Count));
+            : string.Format(Labels.Current.Summary, ready, Files.Sum(row => row.Count));
     }
 }
 
@@ -161,8 +159,11 @@ public sealed partial class SourceRow(string filePath, Action refresh) : Observa
     public string Name => Path.GetFileName(FilePath);
     public PdfSource? Source { get; private set; }
     public int Count { get; private set; }
-    public bool IsPending => !IsReady;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsPending))]
+    private ConversionOptions lastOptions;
+    public bool CanRemove => !IsPending;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRemove))]
+    public partial bool IsPending { get; private set; }
+    [ObservableProperty]
     public partial bool IsReady { get; private set; }
     [ObservableProperty] public partial string Stage { get; set; } = "";
     [ObservableProperty] public partial string Pages { get; private set; } = "";
@@ -171,9 +172,22 @@ public sealed partial class SourceRow(string filePath, Action refresh) : Observa
     public partial string? Error { get; private set; }
     [ObservableProperty] public partial string Selection { get; set; } = "";
 
-    public void Queue()
+    public bool ShouldRetry(ConversionOptions options) =>
+        !IsReady && !IsPending && PdfSource.LoadMethodChanged(FilePath, lastOptions, options);
+
+    public void MarkUnloaded()
     {
+        Stage = Labels.NotLoaded;
+        IsPending = false;
+    }
+
+    public void Queue(ConversionOptions options)
+    {
+        lastOptions = options;
+        IsPending = true;
         IsReady = false;
+        Source = null;
+        Count = 0;
         Stage = Labels.Queued;
         Pages = "";
         Error = null;
@@ -185,6 +199,8 @@ public sealed partial class SourceRow(string filePath, Action refresh) : Observa
         source.Selection = Selection;
         Pages = source.PageCount.ToString();
         Validate();
+        Stage = "";
+        IsPending = false;
         IsReady = true;
     }
 
@@ -199,6 +215,7 @@ public sealed partial class SourceRow(string filePath, Action refresh) : Observa
     public void UpdateLanguage()
     {
         OnPropertyChanged(nameof(Labels));
+        if (!IsPending && !IsReady) Stage = Labels.NotLoaded;
         if (HasError) Validate();
     }
 

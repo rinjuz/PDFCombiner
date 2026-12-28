@@ -58,9 +58,9 @@
                             <TextBlock Grid.Column="1" Text="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind FilePath}"
                                        VerticalAlignment="Center" Margin="0,0,12,0" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Grid.Column="2" Text="{x:Bind Pages, Mode=OneWay}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Grid.ColumnSpan="3" Text="{x:Bind Stage, Mode=OneWay}"
+                            <TextBlock Grid.Column="2" Grid.ColumnSpan="2" Text="{x:Bind Stage, Mode=OneWay}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"
-                                       Visibility="{x:Bind IsPending, Mode=OneWay}"/>
+                                       TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
                             <TextBox Grid.Column="3" Text="{x:Bind Selection, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Visibility="{x:Bind IsReady, Mode=OneWay}"
                                      PlaceholderText="{x:Bind Labels.All, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Error, Mode=OneWay}"
@@ -69,7 +69,7 @@
                                     BorderThickness="2" CornerRadius="4" IsHitTestVisible="False"
                                     Visibility="{x:Bind HasError, Mode=OneWay}"/>
                             <Button Grid.Column="4" HorizontalAlignment="Right" Style="{ThemeResource SubtleButtonStyle}"
-                                    Visibility="{x:Bind IsReady, Mode=OneWay}"
+                                    Visibility="{x:Bind CanRemove, Mode=OneWay}"
                                     Click="Remove" ToolTipService.ToolTip="{x:Bind Labels.Remove, Mode=OneWay}" AutomationProperties.Name="{x:Bind Labels.Remove, Mode=OneWay}">
                                 <FontIcon Glyph="&#xE711;" FontSize="12"/>
                             </Button>

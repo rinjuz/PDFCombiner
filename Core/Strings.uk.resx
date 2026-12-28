@@ -48,6 +48,7 @@
   <data name="ExcelRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft Excel встановлено й він доступний.</value></data>
   <data name="PowerPointRequired" xml:space="preserve"><value>Неможливо перетворити файл. Переконайтеся, що Microsoft PowerPoint встановлено й він доступний.</value></data>
   <data name="Converting" xml:space="preserve"><value>Перетворення файлу «{0}» на PDF…</value></data>
+  <data name="NotLoaded" xml:space="preserve"><value>Не завантажено</value></data>
   <data name="Queued" xml:space="preserve"><value>У черзі</value></data>
   <data name="ReadingStage" xml:space="preserve"><value>Читання…</value></data>
   <data name="ConvertingStage" xml:space="preserve"><value>Перетворення на PDF…</value></data>

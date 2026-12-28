@@ -14,7 +14,7 @@ By default, PDFCombiner uses Word, Excel and PowerPoint to export documents to P
 
 Each **→ PDF (.NET)** option enables simplified local rendering for RTF, DOCX, XLSX or PPTX, including temporary copies. Word is optional for DOCX and RTF. The built-in readers simplify formatting. Spreadsheet formulas are not recalculated, and charts, print settings and slide themes may be lost.
 
-During import, **Skip** skips the current file. **Stop** cancels the rest of the batch. Completed files stay in the list.
+During import, **Skip** skips the current file. **Stop** cancels the rest of the batch. Files marked **Not loaded** stay in the list and are excluded from the PDF. Changing their conversion method retries them. Completed files keep their original conversion settings.
 
 ## Create a PDF
 

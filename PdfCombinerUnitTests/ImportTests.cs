@@ -58,7 +58,7 @@ public class ImportTests
     }
 
     [Test]
-    public async Task SkipRemovesOnlyCurrentFile()
+    public async Task SkipKeepsCurrentFileOutOfResult()
     {
         var vm = new MainPageViewModel();
         vm.PropertyChanged += (_, e) =>
@@ -67,8 +67,12 @@ public class ImportTests
         };
         var errors = await vm.ImportAsync([rtf, Path.Combine(directory, "skip.rtf"), rtf], ConversionOptions.RtfNet);
         Assert.That(errors, Is.Empty);
-        Assert.That(vm.Files.Count, Is.EqualTo(2));
-        Assert.That(vm.Files.All(r => r.IsReady && r.FilePath == rtf), Is.True);
+        Assert.That(vm.Files.Count, Is.EqualTo(3));
+        var skipped = vm.Files[1];
+        Assert.That(skipped.Stage, Is.EqualTo(Labels.Current.NotLoaded));
+        Assert.That(skipped.CanRemove && !skipped.IsReady && !skipped.IsPending, Is.True);
+        Assert.That(vm.ReadySources, Is.EqualTo(new[] { vm.Files[0].Source, vm.Files[2].Source }));
+        Assert.That(vm.Status, Is.EqualTo(string.Format(Labels.Current.Summary, 2, 4)));
         Assert.That(vm.IsIdle && vm.CanSave, Is.True);
     }
 
@@ -82,13 +86,53 @@ public class ImportTests
         };
         var errors = await vm.ImportAsync([rtf, rtf, rtf], ConversionOptions.RtfNet);
         Assert.That(errors, Is.Empty);
-        Assert.That(vm.Files.Single().IsReady && vm.CanSave && vm.IsIdle, Is.True);
+        Assert.That(vm.Files[0].IsReady && vm.CanSave && vm.IsIdle, Is.True);
         Assert.That(await vm.ImportAsync([rtf], ConversionOptions.RtfNet), Is.Empty);
-        Assert.That(vm.Files.Count, Is.EqualTo(2));
+        Assert.That(vm.Files.Count, Is.EqualTo(4));
+        Assert.That(vm.Files.Select(r => r.IsReady), Is.EqualTo(new[] { true, false, false, true }));
+        Assert.That(vm.Files.All(r => !r.IsPending), Is.True);
+    }
+
+    [TestCase("a.DOC", ConversionOptions.DocToDocx, ConversionOptions.DocxNet)]
+    [TestCase("a.xls", ConversionOptions.XlsToXlsx, ConversionOptions.XlsxNet)]
+    [TestCase("a.ppt", ConversionOptions.PptToPptx, ConversionOptions.PptxNet)]
+    public void IntermediateFormatControlsDependency(string path, ConversionOptions convert, ConversionOptions renderer)
+    {
+        Assert.That(PdfSource.LoadMethodChanged(path, 0, convert), Is.True);
+        Assert.That(PdfSource.LoadMethodChanged(path, 0, renderer), Is.False);
+        Assert.That(PdfSource.LoadMethodChanged(path, convert, convert | renderer), Is.True);
+        Assert.That(PdfSource.LoadMethodChanged(path + "x", 0, convert), Is.False);
     }
 
     [Test]
-    public async Task StopDuringSettingsReloadRestoresExistingSources()
+    public async Task RetryCanBeSkippedAndStoppedAgain()
+    {
+        var vm = new MainPageViewModel();
+        var attempts = new List<string>();
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(vm.Status) || !vm.IsImporting) return;
+            attempts.Add(vm.Status);
+            if (attempts.Count == 2) vm.Skip();
+            else vm.Stop();
+        };
+        Assert.That(await vm.ImportAsync(["a.doc", "b.docx", "c.doc", "d.pdf"], 0), Is.Empty);
+        Assert.That(vm.CanSave, Is.False);
+        Assert.That(await vm.ReloadAsync(ConversionOptions.PptToPptx), Is.Empty);
+        Assert.That(attempts.Count, Is.EqualTo(1));
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx), Is.Empty);
+        Assert.That(attempts[1], Does.Contain("a.doc"));
+        Assert.That(attempts[2], Does.Contain("c.doc"));
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx | ConversionOptions.PptxNet), Is.Empty);
+        Assert.That(attempts.Count, Is.EqualTo(3));
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx | ConversionOptions.DocxNet), Is.Empty);
+        Assert.That(attempts.Count, Is.EqualTo(4));
+        Assert.That(vm.Files.Count, Is.EqualTo(4));
+        Assert.That(vm.Files.All(r => !r.IsReady && !r.IsPending && r.Source == null), Is.True);
+    }
+
+    [Test]
+    public async Task SettingsRetryOnlyUnloadedRowsAndKeepCompletedSources()
     {
         string path = Path.Combine(directory, "book.xlsx");
         using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
@@ -103,21 +147,24 @@ public class ImportTests
             Part("xl/worksheets/sheet1.xml", """<worksheet><sheetData><row><c r="A1"><v>123</v></c></row></sheetData></worksheet>""");
         }
         var vm = new MainPageViewModel();
-        Assert.That(await vm.ImportAsync([path, path], ConversionOptions.XlsxNet), Is.Empty);
-        var sources = vm.Files.Select(row => row.Source).ToArray();
+        Assert.That(await vm.ImportAsync([path], ConversionOptions.XlsxNet), Is.Empty);
+        var source = vm.Files[0].Source;
         vm.Files[0].Selection = "1";
-        bool stopped = false;
-        vm.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(vm.Status) && vm.IsImporting)
-            {
-                stopped = true;
-                vm.Stop();
-            }
-        };
         Assert.That(await vm.ReloadAsync(ConversionOptions.Default), Is.Empty);
-        Assert.That(stopped && vm.CanSave && vm.IsIdle, Is.True);
-        Assert.That(vm.Files.Select(row => row.Source), Is.EqualTo(sources));
+        Assert.That(vm.Files[0].Source, Is.SameAs(source));
+        void StopOnRead(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(vm.Status) && vm.IsImporting) vm.Stop();
+        }
+        vm.PropertyChanged += StopOnRead;
+        Assert.That(await vm.ImportAsync([path, path], ConversionOptions.Default), Is.Empty);
+        vm.PropertyChanged -= StopOnRead;
+        var rows = vm.Files.ToArray();
+        Assert.That(vm.ReadySources.Count(), Is.EqualTo(1));
+        Assert.That(await vm.ReloadAsync(ConversionOptions.XlsxNet), Is.Empty);
+        Assert.That(vm.Files, Is.EqualTo(rows));
+        Assert.That(vm.ReadySources.Count(), Is.EqualTo(3));
+        Assert.That(vm.Files[0].Source, Is.SameAs(source));
         Assert.That(vm.Files[0].Selection, Is.EqualTo("1"));
     }
 
@@ -129,7 +176,7 @@ public class ImportTests
         var row = vm.Files.Single();
         row.Selection = "2";
         File.WriteAllText(rtf, @"{\rtf1 Short}");
-        row.Queue();
+        row.Queue(ConversionOptions.RtfNet);
         row.Complete(await PdfSource.OpenAsync(rtf, ConversionOptions.RtfNet));
         vm.Refresh();
         Assert.That(row.Pages, Is.EqualTo("1"));
