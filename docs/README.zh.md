@@ -2,7 +2,9 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Українська](README.uk.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-在 Windows 上将多个 PDF 和图片合并为一个 PDF。你可以从每个文件中选取页面并调整顺序。所有文件都在本机处理。
+PDFCombiner 是一款**免费的 Windows 应用**，可以将多个 PDF 和图片合并为一个 PDF。选择所需的页面，调整顺序，然后保存即可。
+
+**文件始终保留在你的电脑上。** PDFCombiner 在本地转换和合并文件，不会将文件上传到服务器。应用**不限制文件大小**。处理大型文档时，可能需要更多内存和可用磁盘空间。
 
 ![PDFCombiner — 从三个 PDF 中选择页面](screenshots/zh.png)
 

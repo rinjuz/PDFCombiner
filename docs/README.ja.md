@@ -2,7 +2,9 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Українська](README.uk.md) · [简体中文](README.zh.md) · **日本語** · [한국어](README.ko.md)
 
-Windows で複数の PDF や画像を 1 つの PDF にまとめます。ファイルごとに必要なページを選び、順番を指定できます。処理はすべてお使いのパソコン上で行われます。
+PDFCombiner は、複数の PDF や画像を 1 つの PDF にまとめる **Windows 用の無料アプリ**です。必要なページを選び、好きな順番に並べて保存できます。
+
+**ファイルはお使いのパソコン内で処理されます。** PDFCombiner はファイルをサーバーに送信せずに変換・結合します。アプリには **ファイルサイズの上限がありません**。大きな文書を処理する場合は、より多くのメモリとディスクの空き容量が必要になることがあります。
 
 ![PDFCombiner — 3 つの PDF からページを選択](screenshots/ja.png)
 

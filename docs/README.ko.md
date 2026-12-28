@@ -2,7 +2,9 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Українська](README.uk.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · **한국어**
 
-Windows에서 PDF와 이미지를 하나의 PDF로 합칠 수 있습니다. 파일마다 필요한 페이지를 선택하고 순서를 지정하세요. 모든 처리는 사용자 컴퓨터에서 이루어집니다.
+PDFCombiner는 여러 PDF와 이미지를 하나의 PDF로 합치는 **무료 Windows 앱**입니다. 필요한 페이지를 선택하고 원하는 순서로 정렬한 뒤 저장하세요.
+
+**파일은 사용자 컴퓨터에 그대로 남습니다.** PDFCombiner는 파일을 서버에 전송하지 않고 컴퓨터에서 직접 변환하고 병합합니다. 앱 자체에는 **파일 크기 제한이 없습니다**. 큰 문서를 처리할 때는 메모리와 디스크 여유 공간이 더 필요할 수 있습니다.
 
 ![PDFCombiner — PDF 세 개에서 페이지 선택](screenshots/ko.png)
 

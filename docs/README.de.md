@@ -2,7 +2,9 @@
 
 [English](../README.md) · [Русский](README.ru.md) · **Deutsch** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [Українська](README.uk.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Mit PDFCombiner für Windows lassen sich PDFs und Bilder zu einer PDF-Datei zusammenfügen. Wählen Sie für jede Datei die Seiten und ihre Reihenfolge aus. Die Verarbeitung erfolgt lokal auf Ihrem Computer.
+PDFCombiner ist eine **kostenlose Windows-App**, mit der Sie PDFs und Bilder zu einer PDF-Datei zusammenfügen. Wählen Sie die gewünschten Seiten aus, ordnen Sie sie an und speichern Sie das Ergebnis.
+
+**Ihre Dateien bleiben auf Ihrem Computer.** PDFCombiner konvertiert und kombiniert sie lokal, ohne sie auf einen Server hochzuladen. Die App legt **keine Obergrenze für die Dateigröße** fest. Große Dokumente können mehr Arbeitsspeicher und freien Festplattenspeicher erfordern.
 
 ![PDFCombiner — Seitenauswahl aus drei PDF-Dateien](screenshots/de.png)
 

@@ -2,7 +2,9 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · **Italiano** · [Português](README.pt.md) · [Українська](README.uk.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-Unisci PDF e immagini in un solo PDF su Windows. Scegli le pagine di ogni file e il loro ordine. L’elaborazione avviene sul tuo computer.
+PDFCombiner è un’**app gratuita per Windows** che unisce PDF e immagini in un unico PDF. Scegli le pagine che ti servono, mettile in ordine e salva il risultato.
+
+**I file restano sul tuo computer.** PDFCombiner li converte e li unisce in locale, senza caricarli su un server. L’app **non impone limiti alle dimensioni dei file**. I documenti di grandi dimensioni possono richiedere più memoria RAM e spazio libero su disco.
 
 ![PDFCombiner — Selezione di pagine da tre PDF](screenshots/it.png)
 
