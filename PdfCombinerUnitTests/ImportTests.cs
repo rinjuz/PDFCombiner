@@ -93,15 +93,22 @@ public class ImportTests
         Assert.That(vm.Files.All(r => !r.IsPending), Is.True);
     }
 
-    [TestCase("a.DOC", ConversionOptions.DocToDocx, ConversionOptions.DocxNet)]
-    [TestCase("a.xls", ConversionOptions.XlsToXlsx, ConversionOptions.XlsxNet)]
-    [TestCase("a.ppt", ConversionOptions.PptToPptx, ConversionOptions.PptxNet)]
-    public void IntermediateFormatControlsDependency(string path, ConversionOptions convert, ConversionOptions renderer)
+    [TestCase("a.DOC", ".docx", ConversionOptions.DocxNet)]
+    [TestCase("a.xls", ".xlsx", ConversionOptions.XlsxNet)]
+    [TestCase("a.ppt", ".pptx", ConversionOptions.PptxNet)]
+    public void OneOptionControlsBothFormats(string path, string intermediate, ConversionOptions option)
     {
-        Assert.That(PdfSource.LoadMethodChanged(path, 0, convert), Is.True);
-        Assert.That(PdfSource.LoadMethodChanged(path, 0, renderer), Is.False);
-        Assert.That(PdfSource.LoadMethodChanged(path, convert, convert | renderer), Is.True);
-        Assert.That(PdfSource.LoadMethodChanged(path + "x", 0, convert), Is.False);
+        var modern = path + "x";
+        foreach (string file in new[] { path, modern })
+        {
+            var app = OfficeConverter.GetApplicationType(file);
+            bool fallback = file == modern && option == ConversionOptions.DocxNet && app == null;
+            Assert.That(ConversionPlan.For(file, ConversionOptions.Default),
+                Is.EqualTo(new ConversionPlan(app, null, fallback)));
+            bool legacy = file == path;
+            Assert.That(ConversionPlan.For(file, option),
+                Is.EqualTo(new ConversionPlan(legacy ? app : null, legacy ? intermediate : null, true)));
+        }
     }
 
     [Test]
@@ -116,16 +123,16 @@ public class ImportTests
             if (attempts.Count == 2) vm.Skip();
             else vm.Stop();
         };
-        Assert.That(await vm.ImportAsync(["a.doc", "b.docx", "c.doc", "d.pdf"], 0), Is.Empty);
+        Assert.That(await vm.ImportAsync(["a.doc", "b.xlsx", "c.doc", "d.pdf"], 0), Is.Empty);
         Assert.That(vm.CanSave, Is.False);
-        Assert.That(await vm.ReloadAsync(ConversionOptions.PptToPptx), Is.Empty);
+        Assert.That(await vm.ReloadAsync(ConversionOptions.PptxNet), Is.Empty);
         Assert.That(attempts.Count, Is.EqualTo(1));
-        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx), Is.Empty);
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocxNet), Is.Empty);
         Assert.That(attempts[1], Does.Contain("a.doc"));
         Assert.That(attempts[2], Does.Contain("c.doc"));
-        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx | ConversionOptions.PptxNet), Is.Empty);
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocxNet | ConversionOptions.PptxNet), Is.Empty);
         Assert.That(attempts.Count, Is.EqualTo(3));
-        Assert.That(await vm.ReloadAsync(ConversionOptions.DocToDocx | ConversionOptions.DocxNet), Is.Empty);
+        Assert.That(await vm.ReloadAsync(ConversionOptions.DocxNet | ConversionOptions.XlsxNet), Is.Empty);
         Assert.That(attempts.Count, Is.EqualTo(4));
         Assert.That(vm.Files.Count, Is.EqualTo(4));
         Assert.That(vm.Files.All(r => !r.IsReady && !r.IsPending && r.Source == null), Is.True);

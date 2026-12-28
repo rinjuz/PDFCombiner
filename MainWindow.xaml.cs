@@ -62,8 +62,13 @@ namespace PDFCombiner
                     {
                         if (bool.TryParse(options[0], out bool useWord))
                             Conversions = useWord ? ConversionOptions.Default : ConversionOptions.RtfNet;
-                        else if (Enum.TryParse<ConversionOptions>(options[0], out var conversions))
-                            Conversions = conversions;
+                        else
+                        {
+                            // Older settings may mix obsolete upgrade flags with current options.
+                            foreach (string name in options[0].Split(',', StringSplitOptions.TrimEntries))
+                                if (Enum.TryParse<ConversionOptions>(name, out var flag) && Enum.IsDefined(flag))
+                                    Conversions |= flag;
+                        }
                     }
                 }
             }
@@ -115,12 +120,9 @@ namespace PDFCombiner
                 conversions.Items.Add(new ComboBoxItem { Content = check, Tag = flag });
             }
             if (PdfSource.WordAvailable) AddOption(ConversionOptions.RtfNet, "RTF → PDF (.NET)");
-            AddOption(ConversionOptions.DocToDocx, "DOC → DOCX");
-            AddOption(ConversionOptions.XlsToXlsx, "XLS → XLSX");
-            AddOption(ConversionOptions.PptToPptx, "PPT → PPTX");
-            AddOption(ConversionOptions.DocxNet, "DOCX → PDF (.NET)");
-            AddOption(ConversionOptions.XlsxNet, "XLSX → PDF (.NET)");
-            AddOption(ConversionOptions.PptxNet, "PPTX → PDF (.NET)");
+            AddOption(ConversionOptions.DocxNet, "DOC → DOCX → PDF (.NET)");
+            AddOption(ConversionOptions.XlsxNet, "XLS → XLSX → PDF (.NET)");
+            AddOption(ConversionOptions.PptxNet, "PPT → PPTX → PDF (.NET)");
             void UpdateSummary()
             {
                 int count = conversions.Items.Cast<ComboBoxItem>().Count(item => pending.HasFlag((ConversionOptions)item.Tag));

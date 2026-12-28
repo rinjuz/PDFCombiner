@@ -10,7 +10,7 @@ PDFCombiner は、複数の PDF や画像を 1 つの PDF にまとめる **Wind
 
 **対応形式** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (最初のフレームのみ), 複数ページの TIFF.
 
-設定で DOC → DOCX、XLS → XLSX、PPT → PPTX を個別に選択できます。Office で一時コピーを作成します。RTF、DOCX、XLSX、PPTX は .NET で書式を簡略化して PDF に変換できます。読み込み中はファイルをスキップするか、処理を中止できます。
+すべてのオプションは既定でオフです。DOC/DOCX、XLS/XLSX、PPT/PPTX、RTF ごとに .NET による高速出力を有効にできます。レイアウトが大きく変わる場合があります。旧形式のファイルは、まず Office が新形式の一時コピーを作成します。読み込み中はファイルをスキップするか、処理を中止できます。
 
 ## PDF の作成手順
 

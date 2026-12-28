@@ -10,7 +10,7 @@ PDFCombiner 是一款**免费的 Windows 应用**，可以将多个 PDF 和图�
 
 **支持的格式** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (仅第一帧), 多页 TIFF.
 
-在设置中可分别启用 DOC → DOCX、XLS → XLSX 和 PPT → PPTX。Office 会创建临时副本。RTF、DOCX、XLSX 和 PPTX 可使用 .NET 简化转换为 PDF。加载时可以跳过当前文件或中止队列。
+所有选项默认关闭。可分别为 DOC/DOCX、XLS/XLSX、PPT/PPTX 和 RTF 启用 .NET 快速导出。版式可能发生较大变化。对于旧格式，Office 会先创建新格式的临时副本。加载时可以跳过当前文件或中止队列。
 
 ## 创建 PDF
 

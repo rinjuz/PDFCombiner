@@ -10,7 +10,7 @@ PDFCombiner es una **aplicación gratuita para Windows** que combina archivos PD
 
 **Formatos compatibles** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (solo el primer fotograma), TIFF multipágina.
 
-En la configuración puedes elegir DOC → DOCX, XLS → XLSX y PPT → PPTX por separado. Office crea copias temporales. RTF, DOCX, XLSX y PPTX admiten conversión simplificada a PDF con .NET. Durante la carga puedes omitir un archivo o detener el proceso.
+Todas las opciones están desactivadas por defecto. Puedes activar la exportación rápida con .NET para DOC/DOCX, XLS/XLSX, PPT/PPTX y RTF por separado. El diseño puede cambiar mucho. Para los formatos antiguos, Office crea primero una copia temporal en el formato moderno. Durante la carga puedes omitir un archivo o detener el proceso.
 
 ## Crear un PDF
 

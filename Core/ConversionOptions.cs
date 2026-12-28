@@ -5,9 +5,7 @@ public enum ConversionOptions
 {
     Default = 0,
     RtfNet = 1,
-    DocToDocx = 2,
-    XlsToXlsx = 4,
-    PptToPptx = 8,
+    // Keep the saved .NET flag values. Bits 2, 4 and 8 were upgrade-only options.
     DocxNet = 16,
     XlsxNet = 32,
     PptxNet = 64
@@ -20,9 +18,9 @@ internal readonly record struct ConversionPlan(Type? Application, string? Interm
         string extension = Path.GetExtension(path).ToLowerInvariant();
         string? intermediate = extension switch
         {
-            ".doc" when options.HasFlag(ConversionOptions.DocToDocx) => ".docx",
-            ".xls" when options.HasFlag(ConversionOptions.XlsToXlsx) => ".xlsx",
-            ".ppt" when options.HasFlag(ConversionOptions.PptToPptx) => ".pptx",
+            ".doc" when options.HasFlag(ConversionOptions.DocxNet) => ".docx",
+            ".xls" when options.HasFlag(ConversionOptions.XlsxNet) => ".xlsx",
+            ".ppt" when options.HasFlag(ConversionOptions.PptxNet) => ".pptx",
             _ => null
         };
         bool builtIn = (intermediate ?? extension) switch
@@ -40,5 +38,5 @@ internal readonly record struct ConversionPlan(Type? Application, string? Interm
     public Task<OfficeConverter?> PrepareAsync(string path, CancellationToken token,
         IProgress<ImportStage>? progress = null) =>
         Application == null ? Task.FromResult<OfficeConverter?>(null) :
-            OfficeConverter.ExportAsync(path, Application, Intermediate, BuiltIn, token, progress);
+            OfficeConverter.ExportAsync(path, Application, Intermediate, token, progress);
 }

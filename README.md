@@ -10,9 +10,9 @@ PDFCombiner is a **free Windows app** that combines PDFs, text documents, spread
 
 **Supported formats** · PDF, DOCX, DOC, RTF, XLS, XLSX, PPT, PPTX, JPEG (JPG, JFIF), PNG, BMP, GIF (first frame only), multipage TIFF.
 
-By default, PDFCombiner uses Word, Excel and PowerPoint to export documents to PDF. In **Settings → File conversion**, select any combination of DOC → DOCX, XLS → XLSX and PPT → PPTX. These options require the corresponding Office app and create temporary copies only.
+All conversion options are off by default. Word, Excel and PowerPoint export directly to PDF for better layout fidelity. In **Settings → File conversion**, enable faster .NET rendering separately for DOC/DOCX, XLS/XLSX, PPT/PPTX or RTF. Layout can change significantly.
 
-Each **→ PDF (.NET)** option enables simplified local rendering for RTF, DOCX, XLSX or PPTX, including temporary copies. Word is optional for DOCX and RTF. The built-in readers simplify formatting. Spreadsheet formulas are not recalculated, and charts, print settings and slide themes may be lost.
+For example, **DOC → DOCX → PDF (.NET)** uses Word to create a temporary DOCX from a DOC file. .NET reads DOCX files directly. The same applies to Excel and PowerPoint. Without Word, DOCX and RTF automatically use .NET. Spreadsheet formulas are not recalculated, and charts, print settings and slide themes may be lost.
 
 During import, **Skip** skips the current file. **Stop** cancels the rest of the batch. Files marked **Not loaded** stay in the list and are excluded from the PDF. Changing their conversion method retries them. Completed files keep their original conversion settings.
 
